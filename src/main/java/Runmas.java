@@ -63,14 +63,13 @@ public class Runmas {
 
 	public static void LaunchMainContainer(Runtime rt){
 		String setlocalhostl = "127.0.0.1";
-		Profile pMain = new ProfileImpl(setlocalhostl, 8888, null);
-		
-		System.out.println("Launching a whole in-process platform..."+pMain);
-		rt.createMainContainer(pMain);
-		ProfileImpl pContainer = new ProfileImpl(null, 8888, null);
-
-		System.out.println("Launching the agent container ..."+pContainer);
-		ContainerController cont = rt.createAgentContainer(pContainer);
+		Profile pMain = new ProfileImpl("127.0.0.1", 8888, null);
+		pMain.setParameter(Profile.LOCAL_HOST, "127.0.0.1");
+		pMain.setParameter("nomtp", "true");            // (NV) nome do parametro
+		// Sem este parametro o servidor JICP (porta 8888) escuta em 0.0.0.0 mesmo com LOCAL_HOST.
+		pMain.setParameter("jade_imtp_leap_JICP_JICPServer_acceptlocalhostonly", "true");
+		System.out.println("Launching main container on 127.0.0.1 ...");
+		ContainerController cont = rt.createMainContainer(pMain);
 		
 		System.out.println("Launching agents on main container ...");
 

@@ -1,0 +1,11 @@
+{"_massa_fixture":"SINTETICA: montada no formato do roteiro porque api.ncbi.nlm.nih.gov estava bloqueado no ambiente; substituir pela resposta real com scripts/fetch-refsnp-fixtures.sh",
+ "refsnp_id":"429358",
+ "primary_snapshot_data":{"placements_with_allele":[
+  {"seq_id":"NC_000019.10","placement_annot":{"seq_id_traits_by_assembly":[{"assembly_name":"GRCh38.p14"}]},
+   "alleles":[{"allele":{"spdi":{"seq_id":"NC_000019.10","position":44908683,"deleted_sequence":"T","inserted_sequence":"T"}}},
+              {"allele":{"spdi":{"seq_id":"NC_000019.10","position":44908683,"deleted_sequence":"T","inserted_sequence":"C"}}}]},
+  {"seq_id":"NC_000019.9","placement_annot":{"seq_id_traits_by_assembly":[{"assembly_name":"GRCh37.p13"}]},
+   "alleles":[{"allele":{"spdi":{"seq_id":"NC_000019.9","position":45411940,"deleted_sequence":"T","inserted_sequence":"T"}}},
+              {"allele":{"spdi":{"seq_id":"NC_000019.9","position":45411940,"deleted_sequence":"T","inserted_sequence":"C"}}}]},
+  {"seq_id":"NG_007084.2","placement_annot":{"seq_id_traits_by_assembly":[]},
+   "alleles":[{"allele":{"spdi":{"seq_id":"NG_007084.2","position":3940,"deleted_sequence":"T","inserted_sequence":"C"}}}]}]}}

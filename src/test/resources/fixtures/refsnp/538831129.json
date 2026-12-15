@@ -1,0 +1,3 @@
+{"_massa_fixture":"SINTETICA: montada no formato do roteiro porque api.ncbi.nlm.nih.gov estava bloqueado no ambiente; substituir pela resposta real com scripts/fetch-refsnp-fixtures.sh",
+ "refsnp_id":"538831129",
+ "merged_snapshot_data":{"merged_into":["429358"]}}

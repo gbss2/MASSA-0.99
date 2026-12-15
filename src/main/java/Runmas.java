@@ -57,6 +57,14 @@ public class Runmas {
 			}
 		} catch (IOException e) { e.printStackTrace(); }
 
+		// guarda de modo
+		if (getAnalysistype() != 2) {
+			System.err.println("Modo de analise " + getAnalysistype() + " desativado nesta versao: "
+				+ "os modos 1 e 3 usam bases locais em GRCh37 sem registro do build e o modo 4 "
+				+ "nao consulta GO/OMIM/HGNC/PharmGKB de fato. Use analysis=2. Ver docs/roadmap.");
+			System.exit(2);
+		}
+
 		System.out.println("Analysis type    = "+getAnalysistype()+".");	
 		System.out.println("Parallel queries = "+getPquery()+".");
 	}

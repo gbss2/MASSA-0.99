@@ -539,12 +539,10 @@ public class InterfaceAgent extends Agent{
 			if(getAnalysistype()==2 || getAnalysistype()==4){
 				this.registerFirstState(new writeAnnotatedDataFile(), STATE_A);
 				this.registerState(new writeSummary(), STATE_B);
-				this.registerState(new sendEnrichmentRequest(), STATE_C);
-				this.registerState(new waitMsg(), STATE_D);
+				this.registerLastState(new ShutDownPlatform(), STATE_C);
 
 				this.registerDefaultTransition(STATE_A, STATE_B);
 				this.registerDefaultTransition(STATE_B, STATE_C);
-				this.registerDefaultTransition(STATE_C, STATE_D);
 
 			}
 		}

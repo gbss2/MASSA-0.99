@@ -17,7 +17,7 @@ import BioData_Models.PharmGKB;
 import BioData_Models.Polymorphism;
 import BioData_Models.UCSC;
 
-import com.mysql.jdbc.PreparedStatement;
+import java.sql.PreparedStatement;
 
 import jade.core.AID;
 import jade.core.Agent;

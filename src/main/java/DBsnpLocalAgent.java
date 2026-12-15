@@ -64,7 +64,7 @@ public class DBsnpLocalAgent extends DBagent {
 		private AID sender;
 
 		public waitRequest() {
-			 MessageTemplate.MatchPerformative(ACLMessage.REQUEST);
+			 simplerequest_template = MessageTemplate.MatchPerformative(ACLMessage.REQUEST);
 		}
 		
 		public void action() {

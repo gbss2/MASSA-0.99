@@ -56,7 +56,7 @@ public class reactomeLocalAgent extends DBagent{
 		private MessageTemplate simplerequest_template;
 		private AID sender;
 
-		public waitRequest() { MessageTemplate.MatchPerformative(ACLMessage.REQUEST); }
+		public waitRequest() { simplerequest_template = MessageTemplate.MatchPerformative(ACLMessage.REQUEST); }
 
 		public void action() {
 			ACLMessage msg = myAgent.receive(simplerequest_template);

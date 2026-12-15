@@ -1275,7 +1275,7 @@ public class InterfaceAgent extends Agent{
 				fileWriter = new BufferedWriter(new FileWriter(datapath+annotateddatafilename));
 
 				if(getAnalysistype()==2){
-					fileWriter.write("PolymorphismId(1)\tPolymorphismType(2)\tGeneSymbol(3)\tGeneId(4)\tTranscriptRegion(5)\tNucleotideNumberingCodingDNA(6)\tChromosome(7)\tChromosomePosition(8)\tAncestralAllele(9)\tOrientation(10)\tAssemblyBuildVersion(11)\tAssemblyCoordStart(12)\tAssemblyCoordEnd(13)\tmRNAaccession(14)\tmRNAversion(15)\tAlleles(16)\tFrequency(17)");
+					fileWriter.write("rsID\tVariantClass\tGeneSymbol_first\tGeneId_first\tFunctionClass\tChrAccession\tChromosome\tChrPos_GRCh38_1based\tAlleles_IUPAC\tDocSum\tdbSNP_UpdateBuild\tChrPos_GRCh37_1based\tClinicalSort\tSPDI_0based\tSPDI_0based_dup\tSPDI_0based_dup2\tFirstGlobalMAF");
 					fileWriter.newLine();
 					
 					Iterator<BioData> itr = biodatalist.iterator();

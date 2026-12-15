@@ -1,0 +1,36 @@
+dbSNP Gene Symbol 	NBAS	1	null
+dbSNP Gene Symbol 	SLC66A3	2	null
+dbSNP Gene Symbol 	SLC35F3	1	null
+dbSNP Gene Symbol 	C1orf198	2	null
+dbSNP Gene Symbol 	ROCK2	3	null
+dbSNP Gene Symbol 	INTS10	2	null
+dbSNP Gene Symbol 	SGCZ	1	null
+dbSNP Gene Symbol 	NCALD	1	null
+dbSNP Gene Symbol 	MYOM2	1	null
+dbSNP Gene Symbol 	CDC73	1	null
+dbSNP Gene Symbol 	GREM2	3	null
+dbSNP Gene Symbol 	CAPN9	1	null
+dbSNP Gene Symbol 	null	12	null
+dbSNP Gene Symbol 	MIR3681HG	4	null
+dbSNP Gene Symbol 	MROH3P	1	null
+dbSNP Gene Symbol 	PSD3	1	null
+dbSNP Gene Symbol 	TRAPPC12	2	null
+dbSNP Gene Symbol 	TSNARE1	1	null
+dbSNP Gene Symbol 	CSMD1	3	null
+dbSNP Transcript Region 		12	null
+dbSNP Transcript Region 	3_prime_UTR_variant,non_coding_transcript_variant	1	null
+dbSNP Transcript Region 	intron_variant,genic_upstream_transcript_variant	3	null
+dbSNP Transcript Region 	genic_downstream_transcript_variant,intron_variant	5	null
+dbSNP Transcript Region 	3_prime_UTR_variant	2	null
+dbSNP Transcript Region 	intron_variant	10	null
+dbSNP Transcript Region 	intron_variant,non_coding_transcript_variant,genic_upstream_transcript_variant	1	null
+dbSNP Transcript Region 	genic_upstream_transcript_variant,intron_variant,upstream_transcript_variant	1	null
+dbSNP Transcript Region 	genic_upstream_transcript_variant,intron_variant	1	null
+dbSNP Transcript Region 	non_coding_transcript_variant,synonymous_variant,coding_sequence_variant	1	null
+dbSNP Transcript Region 	3_prime_UTR_variant,genic_downstream_transcript_variant	1	null
+dbSNP Transcript Region 	non_coding_transcript_variant	1	null
+dbSNP Transcript Region 	intron_variant,upstream_transcript_variant,genic_downstream_transcript_variant	1	null
+dbSNP Transcript Region 	intron_variant,genic_downstream_transcript_variant	3	null
+dbSNP Chromosome 	1	12	null
+dbSNP Chromosome 	2	17	null
+dbSNP Chromosome 	8	14	null

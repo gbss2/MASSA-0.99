@@ -1,0 +1,40 @@
+{
+ "_massa_fixture": "SINTETICA: montada no formato do roteiro porque api.ncbi.nlm.nih.gov estava bloqueado no ambiente; substituir pela resposta real com scripts/fetch-refsnp-fixtures.sh",
+ "refsnp_id": "7412",
+ "primary_snapshot_data": {
+  "placements_with_allele": [
+   {
+    "seq_id": "NC_000019.10",
+    "placement_annot": {
+     "seq_id_traits_by_assembly": [
+      {
+       "assembly_name": "GRCh38.p14"
+      }
+     ]
+    },
+    "alleles": [
+     {
+      "allele": {
+       "spdi": {
+        "seq_id": "NC_000019.10",
+        "position": 44908821,
+        "deleted_sequence": "C",
+        "inserted_sequence": "C"
+       }
+      }
+     },
+     {
+      "allele": {
+       "spdi": {
+        "seq_id": "NC_000019.10",
+        "position": 44908821,
+        "deleted_sequence": "C",
+        "inserted_sequence": "T"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

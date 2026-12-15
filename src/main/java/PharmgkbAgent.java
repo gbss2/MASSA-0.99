@@ -176,17 +176,15 @@ public class PharmgkbAgent extends DBagent {
 		}
 
 		public Process setProc(String path, String service, String input) {
-			try { return Runtime.getRuntime().exec("perl " + path + service + " " + input); }
-			catch (IOException e) {
-				System.out.println("Processo nulo");
-				e.printStackTrace();
-				return null;
-			}
+			// M0-T08: chamada a scripts Perl/SOAP removida (injecao de comando; scripts ausentes).
+			System.out.println("Fonte indisponivel: scripts Perl/SOAP removidos (M0-T08).");
+			return null;
 		}
 
 		public void action() {
 			System.out.println("Agent " + getLocalName() +" executing request for "+genesymbol+"...");
 			this.proc = setProc(path, service, genesymbol);
+			if (this.proc == null) { return; }
 			this.buffer = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 
 			try {

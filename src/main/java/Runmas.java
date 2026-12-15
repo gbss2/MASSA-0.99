@@ -210,11 +210,6 @@ public class Runmas {
 		}
 
 		try{
-			AgentController dbsnpagent = cont.createNewAgent("snptogene","SnpToGeneAgent", new Object[0]);
-			dbsnpagent.start();
-		} catch(StaleProxyException ie) { ie.printStackTrace(); }
-		
-		try{
 			AgentController coordinatoragent = cont.createNewAgent("coordinator","CoordinatorAgent", new Object[0]);
 			coordinatoragent.start();
 		} catch(StaleProxyException ie) { ie.printStackTrace(); }

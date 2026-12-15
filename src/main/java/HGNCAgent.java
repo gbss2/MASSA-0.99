@@ -170,18 +170,15 @@ public class HGNCAgent extends DBagent{
 		}
 
 		public Process setProc(String path, String service, String input) {
-			try {
-				return Runtime.getRuntime().exec("perl " + path + service + " " + input);
-			} catch (IOException e) {
-				System.out.println("Null process");
-				e.printStackTrace();
-				return null;
-			}
+			// M0-T08: chamada a scripts Perl/SOAP removida (injecao de comando; scripts ausentes).
+			System.out.println("Fonte indisponivel: scripts Perl/SOAP removidos (M0-T08).");
+			return null;
 		}
 
 		public void action() {
 			System.out.println("Agent " + getLocalName() +" executing request for "+geneSymbol+"...");
 			this.proc = setProc(path, service, geneSymbol);
+			if (this.proc == null) { return; }
 			this.buffer = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 
 			try {

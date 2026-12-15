@@ -192,25 +192,25 @@ public class PolyphenLocalAgent extends DBagent{
 			ResultSet rs = pstmt.executeQuery();	
 		    
 			while (rs.next()) {
-				if(uniProtId == "") { uniProtId = rs.getString(1); }
+				if("".equals(uniProtId)) { uniProtId = rs.getString(1); }
 				else { uniProtId=uniProtId+","+rs.getString(1); }
 	
-				if(subst == "") { subst = rs.getString(2); }
+				if("".equals(subst)) { subst = rs.getString(2); }
 				else { subst=subst+","+rs.getString(2); }
 	
-				if(posProt == "") { posProt = rs.getString(3); }
+				if("".equals(posProt)) { posProt = rs.getString(3); }
 				else { posProt=posProt+","+rs.getString(3); }
 	
-				if(predict2 == "") { predict2 = rs.getString(4); }
+				if("".equals(predict2)) { predict2 = rs.getString(4); }
 				else { predict2=predict2+","+rs.getString(4); }
 	
-				if(prob2 == "") { prob2 = rs.getString(5); }
+				if("".equals(prob2)) { prob2 = rs.getString(5); }
 				else { prob2=prob2+","+rs.getString(5); }
 	
-				if(fdr == "") { fdr = rs.getString(6); }
+				if("".equals(fdr)) { fdr = rs.getString(6); }
 				else { fdr=fdr+","+rs.getString(6); }
 	
-				if(predict1 == "") { predict1 = rs.getString(7); }
+				if("".equals(predict1)) { predict1 = rs.getString(7); }
 				else { predict1=predict1+","+rs.getString(7); }
 			}
 			

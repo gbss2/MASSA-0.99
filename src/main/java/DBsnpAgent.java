@@ -198,7 +198,7 @@ public class DBsnpAgent extends DBagent {
 			snpresult.setFreq(urlfilter.polTable[19]);
 			snpresult.setReferenceAllele(urlfilter.polTable[20]);
 
-			if(urlfilter.polTable[12] != "NA"){
+			if(!"NA".equals(urlfilter.polTable[12])){
 				snpresult.setGenesymbol(urlfilter.polTable[13]);
 				snpresult.setGeneid(urlfilter.polTable[12]);
 			} else {

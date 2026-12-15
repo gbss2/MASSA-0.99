@@ -229,10 +229,10 @@ public class UCSCLocalAgent extends DBagent{
 		    
 			while (rs.next()) {
 				path = rs.getString(2);
-				if(cgapID == ""){ cgapID = rs.getString(1); }
+				if("".equals(cgapID)){ cgapID = rs.getString(1); }
 				else { cgapID=cgapID+";"+rs.getString(1); }
 	
-				if(path == ""){ path = rs.getString(2); }
+				if("".equals(path)){ path = rs.getString(2); }
 				else { path=path+";"+rs.getString(2); }
 			}
 			

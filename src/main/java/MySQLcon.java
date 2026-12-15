@@ -440,7 +440,7 @@ public class MySQLcon {
 			while (rs.next()) {
 				String ancAllele = rs.getString("allele");
 				
-				if(polTable[15] == ""){ polTable[15] = ancAllele; }
+				if("".equals(polTable[15])){ polTable[15] = ancAllele; }
 				else { polTable[15]=polTable[15]+","+ancAllele; }
 			}
 			
@@ -473,10 +473,10 @@ public class MySQLcon {
 				String refAllele = rs.getString("allele");
 				String freq = rs.getString("freq");
 				
-				if(polTable[20] == ""){ polTable[20] = refAllele; }
+				if("".equals(polTable[20])){ polTable[20] = refAllele; }
 				else { polTable[20]=polTable[20]+","+refAllele; }
 				
-				if(polTable[19] == ""){ polTable[19] = freq; }
+				if("".equals(polTable[19])){ polTable[19] = freq; }
 				else { polTable[19]=polTable[19]+","+freq; }
 				
 				polTable[3] = polTable[20];
@@ -538,7 +538,7 @@ public class MySQLcon {
 					String aux = coordRelGene.split(":")[1];
 					polTable[4]= aux.substring(0, aux.length()-3);
 		
-					if(mRNAaccId == ""){
+					if("".equals(mRNAaccId)){
 						polTable[7] = source;
 						polTable[17] = coordRelGene.split("\\.")[0];
 						String aux2 = coordRelGene.split("\\.")[1];

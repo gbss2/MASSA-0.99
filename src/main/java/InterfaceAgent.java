@@ -198,7 +198,7 @@ public class InterfaceAgent extends Agent{
 				msgreceiver = providers[0];
 				try {
 					System.out.println("... sending "+msgperformative+" to agent: \""+msgreceiver.getName());
-					if (msgperformative == "REQUEST") { msg = new ACLMessage(ACLMessage.REQUEST); }
+					if ("REQUEST".equals(msgperformative)) { msg = new ACLMessage(ACLMessage.REQUEST); }
 					msg.addReceiver(msgreceiver);
 					msg.setLanguage("English");
 					
@@ -463,7 +463,7 @@ public class InterfaceAgent extends Agent{
 				sender = msg.getSender();
 				msgperformative = ACLMessage.getPerformative(msg.getPerformative());
 
-				if(msgperformative == "INFORM" && !sender.getLocalName().equals("ams")){
+				if("INFORM".equals(msgperformative) && !sender.getLocalName().equals("ams")){
 						System.out.println("Agent " + getLocalName() +" received a "+msgperformative+" from agent "+sender.getName());
 
 						try {

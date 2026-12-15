@@ -223,37 +223,37 @@ public class omimLocalAgent extends DBagent{
 					cll.add(cytoLoc);
 				}
 				
-				if(!gsl.contains(geneStatus) && geneStatus != "null"){
+				if(!gsl.contains(geneStatus) && !"null".equals(geneStatus)){
 					gs = gs+";"+geneStatus;
 					gsl.add(geneStatus);
 				}
 				
-				if(!mtl.contains(method) && method != "null"){
+				if(!mtl.contains(method) && !"null".equals(method)){
 					mt = mt+";"+method;
 					mtl.add(method);
 				}
 				
-				if(!dsl.contains(disorder1) && disorder1 != "null"){
+				if(!dsl.contains(disorder1) && !"null".equals(disorder1)){
 					ds = ds+";"+disorder1;
 					dsl.add(disorder1);
 				}
 
-//				if(!dsl.contains(disorder2) && disorder2 != "null"){
+//				if(!dsl.contains(disorder2) && !"null".equals(disorder2)){
 //					ds = ds+";"+disorder2;
 //					dsl.add(disorder2);
 //				}
 
-//				if(!dsl.contains(disorder3)  && disorder3 != "null"){
+//				if(!dsl.contains(disorder3)  && !"null".equals(disorder3)){
 //					ds = ds+";"+disorder3;
 //					dsl.add(disorder3);
 //				}
 
-				if(!cml.contains(comments1)  && comments1 != "null"){
+				if(!cml.contains(comments1)  && !"null".equals(comments1)){
 					cm = cm+";"+comments1;
 					cml.add(comments1);
 				}
 
-//				if(!cml.contains(comments2) && comments2 != "null"){
+//				if(!cml.contains(comments2) && !"null".equals(comments2)){
 //					cm = cm+";"+comments2;
 //					cml.add(comments2);
 //				}
@@ -359,37 +359,37 @@ public class omimLocalAgent extends DBagent{
 					cll.add(cytoLoc);
 				}
 				
-				if(!gsl.contains(geneStatus) && geneStatus != "null"){
+				if(!gsl.contains(geneStatus) && !"null".equals(geneStatus)){
 					gs = gs+";"+geneStatus;
 					gsl.add(geneStatus);
 				}
 				
-				if(!mtl.contains(method) && method != "null"){
+				if(!mtl.contains(method) && !"null".equals(method)){
 					mt = mt+";"+method;
 					mtl.add(method);
 				}
 				
-				if(!dsl.contains(disorder1) && disorder1 != "null"){
+				if(!dsl.contains(disorder1) && !"null".equals(disorder1)){
 					ds = ds+";"+disorder1;
 					dsl.add(disorder1);
 				}
 
-				if(!dsl.contains(disorder2) && disorder2 != "null"){
+				if(!dsl.contains(disorder2) && !"null".equals(disorder2)){
 					ds = ds+";"+disorder2;
 					dsl.add(disorder2);
 				}
 
-				if(!dsl.contains(disorder3)  && disorder3 != "null"){
+				if(!dsl.contains(disorder3)  && !"null".equals(disorder3)){
 					ds = ds+";"+disorder3;
 					dsl.add(disorder3);
 				}
 
-				if(!cml.contains(comments1)  && comments1 != "null"){
+				if(!cml.contains(comments1)  && !"null".equals(comments1)){
 					cm = cm+";"+comments1;
 					cml.add(comments1);
 				}
 
-				if(!cml.contains(comments2) && comments2 != "null"){
+				if(!cml.contains(comments2) && !"null".equals(comments2)){
 					cm = cm+";"+comments2;
 					cml.add(comments2);
 				}
@@ -479,7 +479,7 @@ public class omimLocalAgent extends DBagent{
 					cll.add(cytoLoc);
 				}
 				
-				if(!dsl.contains(disorder) && disorder != "null"){
+				if(!dsl.contains(disorder) && !"null".equals(disorder)){
 					ds = ds+";"+disorder;
 					dsl.add(disorder);
 					

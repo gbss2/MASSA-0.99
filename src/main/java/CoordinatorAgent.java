@@ -191,7 +191,7 @@ public class CoordinatorAgent extends Agent {
 								searchidlist.add(contentdata.getSearchid());
 							}
 							
-							if(previous_info_type == "snp"){
+							if("snp".equals(previous_info_type)){
 								setinfotype = info_types[4]; // GO
 								addBehaviour(new FindAndSend(service_types[0],setinfotype,"REQUEST",contentdata));
 
@@ -209,7 +209,7 @@ public class CoordinatorAgent extends Agent {
 							}
 
 							System.out.println("Partnerlist size is "+partner_list.size());
-							if(partner_list.size() == 0 && previous_info_type != "snp"){
+							if(partner_list.size() == 0 && !"snp".equals(previous_info_type)){
 								BioDataLite combinedbdl = new BioDataLite();
 								Iterator<Integer> itr = searchidlist.iterator();
 
@@ -225,7 +225,7 @@ public class CoordinatorAgent extends Agent {
 							BioData contentdata = (BioData)msg.getContentObject();
 							biodatalist.add(contentdata);
 							
-							if(previous_info_type == "snp"){
+							if("snp".equals(previous_info_type)){
 //								setinfotype = info_types[2]; // PGKB
 //								BioData objecttosend = new BioData();
 //								objecttosend.setSnpGene(contentdata.createSnpGeneAssoc());
@@ -249,7 +249,7 @@ public class CoordinatorAgent extends Agent {
 
 							System.out.println("Partnerlist size is "+partner_list.size());
 
-							if(partner_list.size() == 0 && previous_info_type != "snp"){
+							if(partner_list.size() == 0 && !"snp".equals(previous_info_type)){
 								System.out.println("Sending Combined Annotation");
 								addBehaviour(new combineAnnotationAndSend(InterfaceAgent));
 							}
@@ -266,7 +266,7 @@ public class CoordinatorAgent extends Agent {
 						
 					} catch (UnreadableException e) { e.printStackTrace(); }
 				} else { 
-					if(msgperformative == "REQUEST"){
+					if("REQUEST".equals(msgperformative)){
 						System.out.println("Agent " + getLocalName() +" received a "+msgperformative+" from agent "+sender.getName());
 						InterfaceAgent = msg.getSender();
 
@@ -588,7 +588,7 @@ public class CoordinatorAgent extends Agent {
 				}
 				
 				try {
-					if (msgperformative == "REQUEST") {
+					if ("REQUEST".equals(msgperformative)) {
 						msg = new ACLMessage(ACLMessage.REQUEST);
 						System.out.println("... sending "+ACLMessage.getPerformative(msg.getPerformative())+" to agent("+rindex+"): \""+msgreceiver.getName());
 					}
@@ -794,7 +794,7 @@ public class CoordinatorAgent extends Agent {
 		public void action() {
 			try {
 				System.out.println("... sending "+msgperformative+" to agent: \""+msgreceiver.getName());
-				if (msgperformative == "REQUEST") {
+				if ("REQUEST".equals(msgperformative)) {
 					msg = new ACLMessage(ACLMessage.REQUEST);
 				}
 				msg.addReceiver(msgreceiver);

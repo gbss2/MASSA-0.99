@@ -191,25 +191,25 @@ public class ProveanLocalAgent extends DBagent{
 			ResultSet rs = pstmt.executeQuery();	
 		    
 			while (rs.next()) {
-				if(refSeqID == "") { refSeqID = rs.getString(1); }
+				if("".equals(refSeqID)) { refSeqID = rs.getString(1); }
 				else { refSeqID=refSeqID+";"+rs.getString(1); }
 	
-				if(subst == "") { subst = rs.getString(2); }
+				if("".equals(subst)) { subst = rs.getString(2); }
 				else { subst=subst+";"+rs.getString(2); }
 	
-				if(posProt == "") { posProt = rs.getString(3); }
+				if("".equals(posProt)) { posProt = rs.getString(3); }
 				else { posProt=posProt+";"+rs.getString(3); }
 	
-				if(predict == "") { predict = rs.getString(5); }
+				if("".equals(predict)) { predict = rs.getString(5); }
 				else { predict=predict+";"+rs.getString(5); }
 	
-				if(score == "") { score = rs.getString(4); }
+				if("".equals(score)) { score = rs.getString(4); }
 				else { score=score+";"+rs.getString(4); }
 	
-				if(siftPredict == "") { siftPredict = rs.getString(7); }
+				if("".equals(siftPredict)) { siftPredict = rs.getString(7); }
 				else { siftPredict=siftPredict+";"+rs.getString(7); }
 	
-				if(siftScore == "") { siftScore = rs.getString(6); }
+				if("".equals(siftScore)) { siftScore = rs.getString(6); }
 				else { siftScore=siftScore+";"+rs.getString(6); }
 			}
 			

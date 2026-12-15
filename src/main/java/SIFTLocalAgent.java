@@ -184,19 +184,19 @@ public class SIFTLocalAgent extends DBagent{
 			ResultSet rs = pstmt.executeQuery();	
 		    
 			while (rs.next()) {
-				if(refSeqID == ""){ refSeqID = rs.getString(1); }
+				if("".equals(refSeqID)){ refSeqID = rs.getString(1); }
 				else { refSeqID=refSeqID+","+rs.getString(1); }
 	
-				if(subst == ""){ subst = rs.getString(2); }
+				if("".equals(subst)){ subst = rs.getString(2); }
 				else { subst=subst+","+rs.getString(2); }
 	
-				if(predict == ""){ predict = rs.getString(3); }
+				if("".equals(predict)){ predict = rs.getString(3); }
 				else { predict=predict+","+rs.getString(3); }
 	
-				if(score == ""){ score = rs.getString(4); }
+				if("".equals(score)){ score = rs.getString(4); }
 				else { score=score+","+rs.getString(4); }
 	
-				if(median == ""){ median = rs.getString(5); }
+				if("".equals(median)){ median = rs.getString(5); }
 				else { median=median+","+rs.getString(5); }
 			}
 			

@@ -181,7 +181,7 @@ public class reactomeLocalAgent extends DBagent{
 			ResultSet rs = pstmt.executeQuery();
 				
 			while (rs.next()) {
-				if(pathway == "") { pathway = rs.getString(1); }
+				if("".equals(pathway)) { pathway = rs.getString(1); }
 				else { pathway=pathway+";"+rs.getString(1); }
 			}
 			

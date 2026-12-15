@@ -272,7 +272,7 @@ public class omimAgent extends DBagent{
 		
 		public String makeURL(String geneName, String report) {
 			return 
-			"http://api.omim.org/api/geneMap/search?search=" + geneName + "&filter=&fields=&retrieve=&start=0&limit=10&sort=&operator=&include=all&format=xml&apiKey=0807D10B6344A56E6C07AC19A6AF5A1957C6B92C";
+			"https://api.omim.org/api/geneMap/search?search=" + geneName + "&filter=&fields=&retrieve=&start=0&limit=10&sort=&operator=&include=all&format=xml&apiKey=" + Secrets.require("MASSA_OMIM_API_KEY");
 		}
 	}
 }

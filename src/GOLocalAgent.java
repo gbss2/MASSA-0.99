@@ -20,10 +20,10 @@ public class GOLocalAgent extends DBagent{
 	private static final long serialVersionUID = 1L;
 
 	/* Attributes */
-	public String sn = "localhost";
-	public String md = "massa";
-	public String gouser = "massa";
-	public String gokey = "@sdfghjkl!";
+	public String sn = Secrets.optional("MASSA_DB_HOST", "localhost");
+	public String md = Secrets.optional("MASSA_DB_NAME", "massa");
+	public String gouser = Secrets.optional("MASSA_DB_USER", "massa");
+	public String gokey = Secrets.optional("MASSA_DB_PASSWORD", "");
 
 	BioDataLite godata;
 

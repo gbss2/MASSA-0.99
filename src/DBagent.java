@@ -26,10 +26,10 @@ public class DBagent extends Agent {
 	public static String slash;
 	public static String os;
 
-	public String annsn = "localhost";
-	public String anndbname = "massa";
-	public String anndbUser = "massa";
-	public String anndbKey = "@sdfghjkl!";
+	public String annsn = Secrets.optional("MASSA_DB_HOST", "localhost");
+	public String anndbname = Secrets.optional("MASSA_DB_NAME", "massa");
+	public String anndbUser = Secrets.optional("MASSA_DB_USER", "massa");
+	public String anndbKey = Secrets.optional("MASSA_DB_PASSWORD", "");
 
 	public static Connection annconnection;
 	
@@ -62,9 +62,9 @@ public class DBagent extends Agent {
 
         public PooledMysqlConn() {
     		dbSource.setDriverClassName(driverName);
-    		dbSource.setUrl("jdbc:mysql://localhost:3306/annotation");
-    		dbSource.setUsername("massa");
-            dbSource.setPassword("@sdfghjkl!");
+    		dbSource.setUrl("jdbc:mysql://" + Secrets.optional("MASSA_DB_HOST","localhost") + ":3306/annotation");
+    		dbSource.setUsername(Secrets.optional("MASSA_DB_USER", "massa"));
+            dbSource.setPassword(Secrets.optional("MASSA_DB_PASSWORD", ""));
             dbSource.setPoolPreparedStatements(true);
             dbSource.setMaxOpenPreparedStatements(100);
         }

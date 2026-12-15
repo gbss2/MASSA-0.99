@@ -79,10 +79,10 @@ public class InterfaceAgent extends Agent{
 	public boolean sizeerror;
 	public ContainerController cc;
 
-	public String sn = "localhost";
-	public String dbname = "massa";
-	public String dbUser = "massa";
-	public String dbKey = "@sdfghjkl!";
+	public String sn = Secrets.optional("MASSA_DB_HOST", "localhost");
+	public String dbname = Secrets.optional("MASSA_DB_NAME", "massa");
+	public String dbUser = Secrets.optional("MASSA_DB_USER", "massa");
+	public String dbKey = Secrets.optional("MASSA_DB_PASSWORD", "");
 	MySQLcon myconnection;
 	public Connection connection;
 

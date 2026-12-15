@@ -23,10 +23,10 @@ public class GWAScatalogLocalAgent extends DBagent{
 	int input_length; 
 	int[] input; 
 
-	public String sn = "localhost";
-	public String md = "massa";
-	public String user = "massa";
-	public String key = "@sdfghjkl!";
+	public String sn = Secrets.optional("MASSA_DB_HOST", "localhost");
+	public String md = Secrets.optional("MASSA_DB_NAME", "massa");
+	public String user = Secrets.optional("MASSA_DB_USER", "massa");
+	public String key = Secrets.optional("MASSA_DB_PASSWORD", "");
 	MySQLcon myconnection;
 
 	/* Constructor */

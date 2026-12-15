@@ -21,13 +21,13 @@ public class DBsnpLocalAgent extends DBagent {
 	int input_length;
 	int[] input;
 	// Set host address (localhost)
-	public String sn = "localhost";
+	public String sn = Secrets.optional("MASSA_DB_HOST", "localhost");
 	// Set database used
-	public String md = "massa";
+	public String md = Secrets.optional("MASSA_DB_NAME", "massa");
 	// Set User Name
-	public String user = "massa";
+	public String user = Secrets.optional("MASSA_DB_USER", "massa");
 	// Set User Password
-	public String key = "@sdfghjkl!";
+	public String key = Secrets.optional("MASSA_DB_PASSWORD", "");
 	
 	/* Constructor */
 	public DBsnpLocalAgent() {

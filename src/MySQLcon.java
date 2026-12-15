@@ -96,9 +96,9 @@ public class MySQLcon {
 	
 	    public PooledMysqlConn() {
 			dbSource.setDriverClassName(driverName);
-			dbSource.setUrl("jdbc:mysql://localhost:3306/annotation");
-			dbSource.setUsername("annotation");
-	        dbSource.setPassword("1masannotation1");
+			dbSource.setUrl("jdbc:mysql://" + Secrets.optional("MASSA_DB_HOST","localhost") + ":3306/annotation");
+			dbSource.setUsername(Secrets.optional("MASSA_DB_USER", "annotation"));
+	        dbSource.setPassword(Secrets.optional("MASSA_DB_PASSWORD", ""));
 	        dbSource.setPoolPreparedStatements(true);
 	        dbSource.setMaxOpenPreparedStatements(100);
 	    }

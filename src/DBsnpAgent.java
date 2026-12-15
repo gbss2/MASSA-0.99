@@ -441,8 +441,9 @@ public class DBsnpAgent extends DBagent {
 
 		/* CREATE QUERY URL */
 		public String makeURL(int id, String report) {
-			return
-			"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?&api_key=90fb75658006ccef43503929a8d6a1a24c08&db=snp&id=" + id + "&report=" + report;
+			String key = Secrets.optional("MASSA_NCBI_API_KEY", "");
+			String base = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=snp&id=" + id + "&report=" + report;
+			return key.isEmpty() ? base : base + "&api_key=" + key;
 		}
 	}
 }

@@ -18,10 +18,10 @@ public class PharmgkbLocalAgent extends DBagent{
 	private static final long serialVersionUID = 1L;
 
 	/* Attributes */
-	public String sn = "localhost";
-	public String md = "massa";
-	public String pharmuser = "massa";
-	public String pharmkey = "@sdfghjkl!";
+	public String sn = Secrets.optional("MASSA_DB_HOST", "localhost");
+	public String md = Secrets.optional("MASSA_DB_NAME", "massa");
+	public String pharmuser = Secrets.optional("MASSA_DB_USER", "massa");
+	public String pharmkey = Secrets.optional("MASSA_DB_PASSWORD", "");
 	BioDataLite snpdata;
 
 	/* Constructor */

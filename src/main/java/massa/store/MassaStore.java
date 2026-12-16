@@ -18,6 +18,8 @@ import java.util.UUID;
 import massa.core.AnnotationValue;
 import massa.core.VariantKey;
 import massa.source.SourceInfo;
+import org.duckdb.DuckDBAppender;
+import org.duckdb.DuckDBConnection;
 
 /** Armazenamento em DuckDB (arquivo unico, uma conexao de escrita). Substitui o MySQL (F-17, F-18). */
 public final class MassaStore implements AutoCloseable {
@@ -32,6 +34,14 @@ public final class MassaStore implements AutoCloseable {
         try {
             try (Statement st = c.createStatement()) {
                 for (String sql : schema()) st.execute(sql);
+                // tabelas de passagem para o Appender (bem mais rapido que INSERT linha a linha)
+                st.execute("CREATE TABLE IF NOT EXISTS _stage_variant (seq BIGINT, run_id VARCHAR, vkey VARCHAR,"
+                        + " chrom VARCHAR, pos INTEGER, ref VARCHAR, alt VARCHAR, input_id VARCHAR, filter VARCHAR,"
+                        + " qual DOUBLE, genotype VARCHAR)");
+                st.execute("CREATE TABLE IF NOT EXISTS _stage_annotation (seq BIGINT, run_id VARCHAR, vkey VARCHAR,"
+                        + " source_name VARCHAR, field VARCHAR, status VARCHAR, value VARCHAR)");
+                st.execute("DELETE FROM _stage_variant");
+                st.execute("DELETE FROM _stage_annotation");
             }
             return new MassaStore(c);
         } catch (SQLException | RuntimeException e) {
@@ -90,50 +100,65 @@ public final class MassaStore implements AutoCloseable {
     }
 
     /** Variantes repetidas na mesma execucao sao ignoradas (vale a primeira). */
-    public void insertVariants(String runId, List<VariantRow> rows) throws SQLException {
-        inTransaction(() -> {
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT OR IGNORE INTO variant (run_id, vkey, chrom, pos, ref, alt, input_id, filter, qual, genotype)"
-                            + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
-                for (VariantRow r : rows) {
-                    VariantKey k = r.key();
-                    ps.setString(1, runId);
-                    ps.setString(2, k.toString());
-                    ps.setString(3, k.contig());
-                    ps.setInt(4, k.pos());
-                    ps.setString(5, k.ref());
-                    ps.setString(6, k.alt());
-                    ps.setString(7, r.inputId());
-                    ps.setString(8, r.filter());
-                    if (r.qual() == null) ps.setNull(9, Types.DOUBLE); else ps.setDouble(9, r.qual());
-                    ps.setString(10, r.genotype());
-                    ps.addBatch();
-                }
-                ps.executeBatch();
+    public synchronized void insertVariants(String runId, List<VariantRow> rows) throws SQLException {
+        if (rows.isEmpty()) return;
+        try (DuckDBAppender ap = ((DuckDBConnection) conn).createAppender(DuckDBConnection.DEFAULT_SCHEMA, "_stage_variant")) {
+            long seq = 0;
+            for (VariantRow r : rows) {
+                VariantKey k = r.key();
+                ap.beginRow();
+                ap.append(seq++);
+                ap.append(runId);
+                ap.append(k.toString());
+                ap.append(k.contig());
+                ap.append(k.pos());
+                ap.append(k.ref());
+                ap.append(k.alt());
+                ap.append(r.inputId());
+                ap.append(r.filter());
+                if (r.qual() == null) ap.append((String) null); else ap.append(r.qual().doubleValue());
+                ap.append(r.genotype());
+                ap.endRow();
             }
-        });
+        }
+        moveFromStage("INSERT OR IGNORE INTO variant SELECT run_id, vkey, chrom, pos, ref, alt, input_id, filter, qual,"
+                + " genotype FROM (SELECT DISTINCT ON (vkey) * FROM _stage_variant ORDER BY vkey, seq)",
+                "_stage_variant");
     }
 
-    public void insertAnnotations(String runId, String sourceName,
-                                  Map<VariantKey, Map<String, AnnotationValue>> m) throws SQLException {
-        inTransaction(() -> {
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT OR REPLACE INTO annotation (run_id, vkey, source_name, field, status, value)"
-                            + " VALUES (?, ?, ?, ?, ?, ?)")) {
-                for (var e : m.entrySet()) {
-                    for (var f : e.getValue().entrySet()) {
-                        AnnotationValue v = f.getValue();
-                        ps.setString(1, runId);
-                        ps.setString(2, e.getKey().toString());
-                        ps.setString(3, sourceName);
-                        ps.setString(4, f.getKey());
-                        ps.setString(5, v.status().name());
-                        // value so e gravado para PRESENT; ERROR guarda a mensagem apenas em memoria/log
-                        ps.setString(6, v.status() == AnnotationValue.Status.PRESENT ? v.value() : null);
-                        ps.addBatch();
-                    }
+    /** Anotacao repetida substitui a anterior (vale a ultima). value so e gravado para PRESENT. */
+    public synchronized void insertAnnotations(String runId, String sourceName,
+                                               Map<VariantKey, Map<String, AnnotationValue>> m) throws SQLException {
+        if (m.isEmpty()) return;
+        try (DuckDBAppender ap = ((DuckDBConnection) conn).createAppender(DuckDBConnection.DEFAULT_SCHEMA, "_stage_annotation")) {
+            long seq = 0;
+            for (var e : m.entrySet()) {
+                String vkey = e.getKey().toString();
+                for (var f : e.getValue().entrySet()) {
+                    AnnotationValue v = f.getValue();
+                    ap.beginRow();
+                    ap.append(seq++);
+                    ap.append(runId);
+                    ap.append(vkey);
+                    ap.append(sourceName);
+                    ap.append(f.getKey());
+                    ap.append(v.status().name());
+                    // a mensagem de ERROR nao vai para a coluna value (o esquema exige NULL fora de PRESENT)
+                    ap.append(v.status() == AnnotationValue.Status.PRESENT ? v.value() : null);
+                    ap.endRow();
                 }
-                ps.executeBatch();
+            }
+        }
+        moveFromStage("INSERT OR REPLACE INTO annotation SELECT run_id, vkey, source_name, field, status, value"
+                + " FROM (SELECT DISTINCT ON (vkey, field) * FROM _stage_annotation ORDER BY vkey, field, seq DESC)",
+                "_stage_annotation");
+    }
+
+    private void moveFromStage(String insertSql, String stage) throws SQLException {
+        inTransaction(() -> {
+            try (Statement st = conn.createStatement()) {
+                st.execute(insertSql);
+                st.execute("DELETE FROM " + stage);
             }
         });
     }
@@ -150,7 +175,7 @@ public final class MassaStore implements AutoCloseable {
 
     private interface SqlWork { void run() throws SQLException; }
 
-    private synchronized void inTransaction(SqlWork w) throws SQLException {
+    private void inTransaction(SqlWork w) throws SQLException {
         boolean auto = conn.getAutoCommit();
         conn.setAutoCommit(false);
         try {

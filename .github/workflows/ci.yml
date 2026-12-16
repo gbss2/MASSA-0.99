@@ -10,3 +10,5 @@ jobs:
         with: { distribution: temurin, java-version: '21', cache: maven }
       - run: bash scripts/install-legacy-libs.sh
       - run: ./mvnw -q -B verify
+      - name: testes lentos com heap de 256 MB
+        run: ./mvnw -q -B surefire:test -Dmassa.test.excludedGroups=none -Dgroups=slow -DargLine=-Xmx256m

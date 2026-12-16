@@ -1,0 +1,50 @@
+-- Esquema do MASSA (roteiro, secao 2.5). Executado a cada abertura; idempotente.
+CREATE TABLE IF NOT EXISTS run (
+  run_id        VARCHAR PRIMARY KEY,
+  started_at    TIMESTAMP NOT NULL,
+  finished_at   TIMESTAMP,
+  massa_version VARCHAR NOT NULL,
+  genome_build  VARCHAR NOT NULL,
+  input_path    VARCHAR NOT NULL,
+  input_sha256  VARCHAR NOT NULL,
+  config_json   VARCHAR NOT NULL,
+  status        VARCHAR NOT NULL
+);
+CREATE TABLE IF NOT EXISTS run_source (
+  run_id         VARCHAR NOT NULL,
+  source_name    VARCHAR NOT NULL,
+  source_version VARCHAR NOT NULL,
+  source_date    DATE,
+  access_mode    VARCHAR NOT NULL,
+  license        VARCHAR,
+  PRIMARY KEY (run_id, source_name)
+);
+CREATE TABLE IF NOT EXISTS variant (
+  run_id   VARCHAR NOT NULL,
+  vkey     VARCHAR NOT NULL,
+  chrom    VARCHAR NOT NULL,
+  pos      INTEGER NOT NULL,
+  ref      VARCHAR NOT NULL,
+  alt      VARCHAR NOT NULL,
+  input_id VARCHAR,
+  filter   VARCHAR, qual DOUBLE, genotype VARCHAR,
+  PRIMARY KEY (run_id, vkey)
+);
+CREATE INDEX IF NOT EXISTS variant_pos ON variant(run_id, chrom, pos);
+CREATE TABLE IF NOT EXISTS annotation (
+  run_id      VARCHAR NOT NULL,
+  vkey        VARCHAR NOT NULL,
+  source_name VARCHAR NOT NULL,
+  field       VARCHAR NOT NULL,
+  status      VARCHAR NOT NULL,
+  value       VARCHAR,
+  PRIMARY KEY (run_id, vkey, source_name, field)
+);
+CREATE TABLE IF NOT EXISTS annotation_cache (
+  source_name    VARCHAR NOT NULL,
+  source_version VARCHAR NOT NULL,
+  vkey           VARCHAR NOT NULL,
+  payload_json   VARCHAR NOT NULL,
+  fetched_at     TIMESTAMP NOT NULL,
+  PRIMARY KEY (source_name, source_version, vkey)
+);

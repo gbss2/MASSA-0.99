@@ -38,6 +38,24 @@ public final class AnnotateCommand implements Callable<Integer> {
     @Option(names = "--data-dir", defaultValue = "massa-data", description = "bases baixadas por 'massa data'") Path dataDir;
     @Option(names = "--fasta", description = "FASTA indexada (.fai) do build; necessaria para indels") Path fasta;
 
+    /** Abre as fontes pedidas pelo nome; base local ausente gera a mensagem de 'massa data download'. */
+    static List<AnnotationSource> openSources(List<String> names, Path dataDir, GenomeBuild build, VariantNormalizer n) {
+        DataManager data = new DataManager(dataDir);
+        List<AnnotationSource> out = new ArrayList<>();
+        try {
+            for (String s : names) {
+                switch (s.trim()) {
+                    case "clinvar" -> out.add(new ClinvarSource(data.resolve("clinvar", build), build, n));
+                    default -> throw new IllegalArgumentException("fonte desconhecida: " + s);
+                }
+            }
+            return out;
+        } catch (RuntimeException e) {
+            out.forEach(AnnotationSource::close);
+            throw e;
+        }
+    }
+
     @Override
     public Integer call() throws Exception {
         GenomeBuild build = GenomeBuild.parse(assembly);
@@ -48,13 +66,7 @@ public final class AnnotateCommand implements Callable<Integer> {
         HttpGateway http = new HttpGateway(HttpGateway.defaults(), new HostPolicy(1, 4, Duration.ofSeconds(30)));
         List<AnnotationSource> srcs = new ArrayList<>();
         try {
-            DataManager data = new DataManager(dataDir);
-            for (String s : sources) {
-                switch (s.trim()) {
-                    case "clinvar" -> srcs.add(new ClinvarSource(data.resolve("clinvar", build), build, n));
-                    default -> throw new IllegalArgumentException("fonte desconhecida: " + s);
-                }
-            }
+            srcs.addAll(openSources(sources, dataDir, build, n));
             RsVariantInput input = new RsVariantInput(rs, new RsResolver(http, n), build);
             Map<String, Object> cfg = new LinkedHashMap<>();
             cfg.put("assembly", build.label());

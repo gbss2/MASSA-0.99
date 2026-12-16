@@ -1,3 +1,0 @@
-analysis=2
-datafile=Lista_3706.txt
-pquery=2

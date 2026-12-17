@@ -17,6 +17,7 @@ import massa.io.BedRegions;
 import massa.io.InputStats;
 import massa.io.RegionFilterInput;
 import massa.io.RsVariantInput;
+import massa.io.TsvInput;
 import massa.io.VcfInput;
 import massa.pipeline.AnnotationPipeline;
 import massa.pipeline.PipelineConfig;
@@ -32,11 +33,12 @@ import massa.store.RunRecord;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-/** massa annotate (--rs arquivo | --vcf arquivo) [--assembly GRCh38] --out dir [--sources clinvar] [--db arquivo] */
+/** massa annotate (--rs | --vcf | --tsv) arquivo [--assembly GRCh38] --out dir [--sources clinvar] [--db arquivo] */
 @Command(name = "annotate", description = "Anota uma lista de rsIDs ou um VCF", mixinStandardHelpOptions = true)
 public final class AnnotateCommand implements Callable<Integer> {
     @Option(names = "--rs", description = "arquivo com um rsID por linha") Path rs;
     @Option(names = "--vcf", description = "VCF, VCF.gz ou BCF; nao precisa de indice") Path vcf;
+    @Option(names = "--tsv", description = "TSV ou CSV com cabecalho chrom,pos,ref,alt[,id]; exige --assembly") Path tsv;
     @Option(names = "--bed", description = "BED: anota so as variantes dentro das regioes") Path bed;
     @Option(names = "--sample", description = "amostra do VCF cujo genotipo e guardado (padrao: a primeira)") String sample;
     @Option(names = "--assembly", description = "GRCh38 ou GRCh37; para --rs o padrao e GRCh38") String assembly;
@@ -66,8 +68,8 @@ public final class AnnotateCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        int inputs = (rs != null ? 1 : 0) + (vcf != null ? 1 : 0);
-        if (inputs != 1) throw new IllegalArgumentException("Informe exatamente uma entrada: --rs ou --vcf");
+        int inputs = (rs != null ? 1 : 0) + (vcf != null ? 1 : 0) + (tsv != null ? 1 : 0);
+        if (inputs != 1) throw new IllegalArgumentException("Informe exatamente uma entrada: --rs, --vcf ou --tsv");
         GenomeBuild declared = assembly == null ? null : GenomeBuild.parse(assembly);
         Files.createDirectories(out);
         Path dbFile = db != null ? db : out.resolve("massa.duckdb");
@@ -80,12 +82,18 @@ public final class AnnotateCommand implements Callable<Integer> {
             GenomeBuild build;
             RsVariantInput rsInput = null;
             VcfInput vcfInput = null;
+            TsvInput tsvInput = null;
             if (rs != null) {
                 build = declared != null ? declared : GenomeBuild.GRCH38;
                 HttpGateway http = new HttpGateway(HttpGateway.defaults(), new HostPolicy(1, 4, Duration.ofSeconds(30)));
                 rsInput = new RsVariantInput(rs, new RsResolver(http, n), build);
                 input = rsInput;
                 inputPath = rs;
+            } else if (tsv != null) {
+                tsvInput = new TsvInput(tsv, declared, n);
+                build = tsvInput.build();
+                input = tsvInput;
+                inputPath = tsv;
             } else {
                 vcfInput = new VcfInput(vcf, declared, n, sample);
                 build = vcfInput.build();
@@ -115,6 +123,7 @@ public final class AnnotateCommand implements Callable<Integer> {
                     System.err.println(rsInput.unresolved() + " de " + rsInput.size() + " rsIDs sem variante (ver avisos).");
                 }
                 if (vcfInput != null) printStats(vcfInput.stats());
+                if (tsvInput != null) printStats(tsvInput.stats());
                 if (bedFilter != null) System.err.println("fora das regioes do BED: " + bedFilter.discarded());
             }
             return 0;

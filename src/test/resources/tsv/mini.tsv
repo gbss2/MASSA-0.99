@@ -1,0 +1,5 @@
+ID	chrom	Pos	ref	alt
+v1	chr1	2	G	A
+v2	1	4	C	-
+v3	1	dez	C	T
+.	1	14	G	C

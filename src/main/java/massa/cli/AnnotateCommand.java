@@ -13,7 +13,9 @@ import massa.core.FastaReference;
 import massa.core.GenomeBuild;
 import massa.core.VariantNormalizer;
 import massa.data.DataManager;
+import massa.io.BedRegions;
 import massa.io.InputStats;
+import massa.io.RegionFilterInput;
 import massa.io.RsVariantInput;
 import massa.io.VcfInput;
 import massa.pipeline.AnnotationPipeline;
@@ -35,6 +37,7 @@ import picocli.CommandLine.Option;
 public final class AnnotateCommand implements Callable<Integer> {
     @Option(names = "--rs", description = "arquivo com um rsID por linha") Path rs;
     @Option(names = "--vcf", description = "VCF, VCF.gz ou BCF; nao precisa de indice") Path vcf;
+    @Option(names = "--bed", description = "BED: anota so as variantes dentro das regioes") Path bed;
     @Option(names = "--sample", description = "amostra do VCF cujo genotipo e guardado (padrao: a primeira)") String sample;
     @Option(names = "--assembly", description = "GRCh38 ou GRCh37; para --rs o padrao e GRCh38") String assembly;
     @Option(names = "--out", required = true, description = "diretorio de saida") Path out;
@@ -89,11 +92,17 @@ public final class AnnotateCommand implements Callable<Integer> {
                 input = vcfInput;
                 inputPath = vcf;
             }
+            RegionFilterInput bedFilter = null;
+            if (bed != null) {
+                bedFilter = new RegionFilterInput(input, BedRegions.read(bed));
+                input = bedFilter;
+            }
             srcs.addAll(openSources(sources, dataDir, build, n));
             Map<String, Object> cfg = new LinkedHashMap<>();
             cfg.put("assembly", build.label());
             cfg.put("sources", sources);
             cfg.put("fasta", fasta != null);
+            if (bed != null) cfg.put("bed", bed.toString());
             RunRecord rec = new RunRecord(Main.version(), build, inputPath.toString(), RunManifest.sha256(inputPath),
                     new ObjectMapper().writeValueAsString(cfg));
             try (MassaStore store = MassaStore.open(dbFile)) {
@@ -106,6 +115,7 @@ public final class AnnotateCommand implements Callable<Integer> {
                     System.err.println(rsInput.unresolved() + " de " + rsInput.size() + " rsIDs sem variante (ver avisos).");
                 }
                 if (vcfInput != null) printStats(vcfInput.stats());
+                if (bedFilter != null) System.err.println("fora das regioes do BED: " + bedFilter.discarded());
             }
             return 0;
         } finally {

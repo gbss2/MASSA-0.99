@@ -19,6 +19,11 @@ import massa.io.RegionFilterInput;
 import massa.io.RsVariantInput;
 import massa.io.TsvInput;
 import massa.io.VcfInput;
+import massa.io.out.HtmlReport;
+import massa.io.out.JsonlOutput;
+import massa.io.out.ParquetOutput;
+import massa.io.out.TsvOutput;
+import massa.io.out.VcfOutput;
 import massa.pipeline.AnnotationPipeline;
 import massa.pipeline.PipelineConfig;
 import massa.pipeline.VariantInput;
@@ -39,6 +44,8 @@ public final class AnnotateCommand implements Callable<Integer> {
     @Option(names = "--rs", description = "arquivo com um rsID por linha") Path rs;
     @Option(names = "--vcf", description = "VCF, VCF.gz ou BCF; nao precisa de indice") Path vcf;
     @Option(names = "--tsv", description = "TSV ou CSV com cabecalho chrom,pos,ref,alt[,id]; exige --assembly") Path tsv;
+    @Option(names = "--format", split = ",", defaultValue = "tsv",
+            description = "saidas em --out: vcf, tsv, jsonl, parquet, html (padrao: tsv)") List<String> formats;
     @Option(names = "--bed", description = "BED: anota so as variantes dentro das regioes") Path bed;
     @Option(names = "--sample", description = "amostra do VCF cujo genotipo e guardado (padrao: a primeira)") String sample;
     @Option(names = "--assembly", description = "GRCh38 ou GRCh37; para --rs o padrao e GRCh38") String assembly;
@@ -68,6 +75,11 @@ public final class AnnotateCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
+        for (String f : formats) {
+            if (!List.of("vcf", "tsv", "jsonl", "parquet", "html").contains(f.trim())) {
+                throw new IllegalArgumentException("formato desconhecido: " + f + " (use vcf, tsv, jsonl, parquet, html)");
+            }
+        }
         int inputs = (rs != null ? 1 : 0) + (vcf != null ? 1 : 0) + (tsv != null ? 1 : 0);
         if (inputs != 1) throw new IllegalArgumentException("Informe exatamente uma entrada: --rs, --vcf ou --tsv");
         GenomeBuild declared = assembly == null ? null : GenomeBuild.parse(assembly);
@@ -118,6 +130,7 @@ public final class AnnotateCommand implements Callable<Integer> {
                         (done, err) -> System.err.println("variantes anotadas: " + done + " erros por fonte: " + err))
                         .run(input, rec);
                 System.out.println("run_id=" + runId);
+                writeOutputs(store, runId);
                 System.out.println("db=" + dbFile.toAbsolutePath());
                 if (rsInput != null && rsInput.unresolved() > 0) {
                     System.err.println(rsInput.unresolved() + " de " + rsInput.size() + " rsIDs sem variante (ver avisos).");
@@ -131,6 +144,26 @@ public final class AnnotateCommand implements Callable<Integer> {
             for (AnnotationSource s : srcs) s.close();
             if (input != null) input.close();
             if (ref != null) ref.close();
+        }
+    }
+
+    private void writeOutputs(MassaStore store, String runId) throws Exception {
+        for (String f : formats) {
+            Path file = switch (f.trim()) {
+                case "vcf" -> out.resolve("massa.vcf.gz");
+                case "tsv" -> out.resolve("massa.tsv");
+                case "jsonl" -> out.resolve("massa.jsonl");
+                case "parquet" -> out.resolve("massa.parquet");
+                default -> out.resolve("massa.html");
+            };
+            switch (f.trim()) {
+                case "vcf" -> VcfOutput.write(store, runId, file);
+                case "tsv" -> TsvOutput.write(store, runId, file);
+                case "jsonl" -> JsonlOutput.write(store, runId, file);
+                case "parquet" -> ParquetOutput.write(store, runId, file);
+                default -> HtmlReport.write(store, runId, file, HtmlReport.DEFAULT_MAX_ROWS);
+            }
+            System.out.println(f.trim() + "=" + file.toAbsolutePath());
         }
     }
 

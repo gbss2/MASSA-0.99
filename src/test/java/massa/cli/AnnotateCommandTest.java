@@ -36,8 +36,11 @@ class AnnotateCommandTest {
         Path vcf = Path.of(getClass().getResource("/vcf/mini.vcf").toURI());
         Path fa = Path.of(getClass().getResource("/ref/mini.fa").toURI());
         int code = new CommandLine(new Main()).execute("annotate", "--vcf", vcf.toString(), "--fasta", fa.toString(),
-                "--out", dir.resolve("out").toString());
+                "--out", dir.resolve("out").toString(), "--format", "vcf,tsv,jsonl,parquet,html");
         assertThat(code).isZero();
+        for (String f : List.of("massa.vcf.gz", "massa.vcf.gz.tbi", "massa.tsv", "massa.jsonl", "massa.parquet", "massa.html")) {
+            assertThat(dir.resolve("out").resolve(f)).exists();
+        }
         try (var store = massa.store.MassaStore.open(dir.resolve("out/massa.duckdb"));
              var rs = store.connection().createStatement().executeQuery("SELECT count(*) FROM variant")) {
             rs.next();

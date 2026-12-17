@@ -30,7 +30,9 @@ public final class MassaStore implements AutoCloseable {
     }
 
     public static MassaStore open(Path file) throws SQLException {
-        Connection c = DriverManager.getConnection("jdbc:duckdb:" + file.toAbsolutePath());
+        java.util.Properties props = new java.util.Properties();
+        props.setProperty("jdbc_stream_results", "true"); // saidas leem por cursor, sem materializar
+        Connection c = DriverManager.getConnection("jdbc:duckdb:" + file.toAbsolutePath(), props);
         try {
             try (Statement st = c.createStatement()) {
                 for (String sql : schema()) st.execute(sql);

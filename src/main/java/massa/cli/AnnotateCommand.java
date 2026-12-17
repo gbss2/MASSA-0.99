@@ -13,9 +13,12 @@ import massa.core.FastaReference;
 import massa.core.GenomeBuild;
 import massa.core.VariantNormalizer;
 import massa.data.DataManager;
+import massa.io.InputStats;
 import massa.io.RsVariantInput;
+import massa.io.VcfInput;
 import massa.pipeline.AnnotationPipeline;
 import massa.pipeline.PipelineConfig;
+import massa.pipeline.VariantInput;
 import massa.source.AnnotationSource;
 import massa.source.HostPolicy;
 import massa.source.HttpGateway;
@@ -27,11 +30,13 @@ import massa.store.RunRecord;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-/** massa annotate --rs arquivo --assembly GRCh38 --out dir [--sources clinvar] [--db arquivo] */
-@Command(name = "annotate", description = "Anota uma lista de rsIDs", mixinStandardHelpOptions = true)
+/** massa annotate (--rs arquivo | --vcf arquivo) [--assembly GRCh38] --out dir [--sources clinvar] [--db arquivo] */
+@Command(name = "annotate", description = "Anota uma lista de rsIDs ou um VCF", mixinStandardHelpOptions = true)
 public final class AnnotateCommand implements Callable<Integer> {
-    @Option(names = "--rs", required = true, description = "arquivo com um rsID por linha") Path rs;
-    @Option(names = "--assembly", defaultValue = "GRCh38") String assembly;
+    @Option(names = "--rs", description = "arquivo com um rsID por linha") Path rs;
+    @Option(names = "--vcf", description = "VCF, VCF.gz ou BCF; nao precisa de indice") Path vcf;
+    @Option(names = "--sample", description = "amostra do VCF cujo genotipo e guardado (padrao: a primeira)") String sample;
+    @Option(names = "--assembly", description = "GRCh38 ou GRCh37; para --rs o padrao e GRCh38") String assembly;
     @Option(names = "--out", required = true, description = "diretorio de saida") Path out;
     @Option(names = "--sources", split = ",", description = "fontes, ex.: clinvar") List<String> sources = new ArrayList<>();
     @Option(names = "--db", description = "arquivo DuckDB (padrao: <out>/massa.duckdb)") Path db;
@@ -58,21 +63,38 @@ public final class AnnotateCommand implements Callable<Integer> {
 
     @Override
     public Integer call() throws Exception {
-        GenomeBuild build = GenomeBuild.parse(assembly);
+        int inputs = (rs != null ? 1 : 0) + (vcf != null ? 1 : 0);
+        if (inputs != 1) throw new IllegalArgumentException("Informe exatamente uma entrada: --rs ou --vcf");
+        GenomeBuild declared = assembly == null ? null : GenomeBuild.parse(assembly);
         Files.createDirectories(out);
         Path dbFile = db != null ? db : out.resolve("massa.duckdb");
         FastaReference ref = fasta == null ? null : new FastaReference(fasta);
         VariantNormalizer n = new VariantNormalizer(ref);
-        HttpGateway http = new HttpGateway(HttpGateway.defaults(), new HostPolicy(1, 4, Duration.ofSeconds(30)));
         List<AnnotationSource> srcs = new ArrayList<>();
+        VariantInput input = null;
         try {
+            Path inputPath;
+            GenomeBuild build;
+            RsVariantInput rsInput = null;
+            VcfInput vcfInput = null;
+            if (rs != null) {
+                build = declared != null ? declared : GenomeBuild.GRCH38;
+                HttpGateway http = new HttpGateway(HttpGateway.defaults(), new HostPolicy(1, 4, Duration.ofSeconds(30)));
+                rsInput = new RsVariantInput(rs, new RsResolver(http, n), build);
+                input = rsInput;
+                inputPath = rs;
+            } else {
+                vcfInput = new VcfInput(vcf, declared, n, sample);
+                build = vcfInput.build();
+                input = vcfInput;
+                inputPath = vcf;
+            }
             srcs.addAll(openSources(sources, dataDir, build, n));
-            RsVariantInput input = new RsVariantInput(rs, new RsResolver(http, n), build);
             Map<String, Object> cfg = new LinkedHashMap<>();
             cfg.put("assembly", build.label());
             cfg.put("sources", sources);
             cfg.put("fasta", fasta != null);
-            RunRecord rec = new RunRecord(Main.version(), build, rs.toString(), RunManifest.sha256(rs),
+            RunRecord rec = new RunRecord(Main.version(), build, inputPath.toString(), RunManifest.sha256(inputPath),
                     new ObjectMapper().writeValueAsString(cfg));
             try (MassaStore store = MassaStore.open(dbFile)) {
                 String runId = new AnnotationPipeline(store, srcs, PipelineConfig.defaults(build),
@@ -80,14 +102,21 @@ public final class AnnotateCommand implements Callable<Integer> {
                         .run(input, rec);
                 System.out.println("run_id=" + runId);
                 System.out.println("db=" + dbFile.toAbsolutePath());
-                if (input.unresolved() > 0) {
-                    System.err.println(input.unresolved() + " de " + input.size() + " rsIDs sem variante (ver avisos).");
+                if (rsInput != null && rsInput.unresolved() > 0) {
+                    System.err.println(rsInput.unresolved() + " de " + rsInput.size() + " rsIDs sem variante (ver avisos).");
                 }
+                if (vcfInput != null) printStats(vcfInput.stats());
             }
             return 0;
         } finally {
             for (AnnotationSource s : srcs) s.close();
+            if (input != null) input.close();
             if (ref != null) ref.close();
         }
+    }
+
+    static void printStats(InputStats st) {
+        System.err.println(st.summary());
+        for (String m : st.messages()) System.err.println("  " + m);
     }
 }

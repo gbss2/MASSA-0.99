@@ -31,4 +31,21 @@ class AnnotateCommandTest {
     @Test void ajudaDoAnnotate() {
         assertThat(new CommandLine(new Main()).execute("annotate", "--help")).isZero();
     }
+
+    @Test void annotateComVcf() throws Exception {
+        Path vcf = Path.of(getClass().getResource("/vcf/mini.vcf").toURI());
+        Path fa = Path.of(getClass().getResource("/ref/mini.fa").toURI());
+        int code = new CommandLine(new Main()).execute("annotate", "--vcf", vcf.toString(), "--fasta", fa.toString(),
+                "--out", dir.resolve("out").toString());
+        assertThat(code).isZero();
+        try (var store = massa.store.MassaStore.open(dir.resolve("out/massa.duckdb"));
+             var rs = store.connection().createStatement().executeQuery("SELECT count(*) FROM variant")) {
+            rs.next();
+            assertThat(rs.getInt(1)).isEqualTo(8);
+        }
+    }
+
+    @Test void exigeUmaEntrada() {
+        assertThat(new CommandLine(new Main()).execute("annotate", "--out", dir.toString())).isNotZero();
+    }
 }

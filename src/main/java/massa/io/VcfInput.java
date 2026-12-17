@@ -1,5 +1,6 @@
 package massa.io;
 
+import htsjdk.samtools.util.BlockCompressedInputStream;
 import htsjdk.samtools.util.CloseableIterator;
 import htsjdk.variant.variantcontext.Allele;
 import htsjdk.variant.variantcontext.Genotype;
@@ -8,6 +9,10 @@ import htsjdk.variant.vcf.VCFContigHeaderLine;
 import htsjdk.variant.vcf.VCFFileReader;
 import htsjdk.variant.vcf.VCFHeader;
 import htsjdk.variant.vcf.VCFHeaderLine;
+import java.io.BufferedInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -56,16 +61,32 @@ public final class VcfInput implements VariantInput {
         this.normalizer = n;
     }
 
+    static final String BCF22 = "BCF 2.2 nao suportado. Converta com: bcftools view -Oz -o saida.vcf.gz entrada.bcf";
+
     static VCFFileReader open(Path file) {
+        if (isBcf22(file)) throw new IllegalArgumentException(BCF22);
         try {
             return new VCFFileReader(file, false);
         } catch (RuntimeException e) {
             String m = String.valueOf(e.getMessage());
             if (m.contains("BCF") && (m.contains("2.2") || m.toLowerCase(Locale.ROOT).contains("version"))) {
-                throw new IllegalArgumentException(
-                        "BCF 2.2 nao suportado. Converta com: bcftools view -Oz -o saida.vcf.gz entrada.bcf", e);
+                throw new IllegalArgumentException(BCF22, e);
             }
             throw e;
+        }
+    }
+
+    /**
+     * O htsjdk 4.3 so le BCF 2.1 e, para 2.2, diz apenas que nao achou o cabecalho magico. Por isso
+     * os 5 primeiros bytes (descomprimidos, se BGZF) sao conferidos antes de abrir.
+     */
+    static boolean isBcf22(Path file) {
+        try (InputStream raw = new BufferedInputStream(Files.newInputStream(file))) {
+            InputStream in = BlockCompressedInputStream.isValidFile(raw) ? new BlockCompressedInputStream(raw) : raw;
+            byte[] m = in.readNBytes(5);
+            return m.length == 5 && m[0] == 'B' && m[1] == 'C' && m[2] == 'F' && m[3] == 2 && m[4] == 2;
+        } catch (IOException | RuntimeException e) {
+            return false; // o leitor do htsjdk da o erro apropriado
         }
     }
 

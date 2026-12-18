@@ -29,6 +29,8 @@ public final class ServeAgentsCommand implements Callable<Integer> {
     @Option(names = "--sources", split = ",") List<String> sources = new ArrayList<>();
     @Option(names = "--data-dir", defaultValue = "massa-data") Path dataDir;
     @Option(names = "--fasta") Path fasta;
+    @Option(names = "--gmt", description = "GMT para o enriquecimento (repita); exige --hgnc") List<Path> gmt = new ArrayList<>();
+    @Option(names = "--hgnc", description = "hgnc_complete_set.json: simbolos e universo (genes codificantes)") Path hgnc;
     @Option(names = "--port", defaultValue = "8888", description = "porta local da plataforma (so 127.0.0.1)") int port;
 
     @Override
@@ -44,7 +46,15 @@ public final class ServeAgentsCommand implements Callable<Integer> {
             CoordinatorContext ctx = new CoordinatorContext(byName, new RsResolver(http, n));
             Messages.JobRequest job = new Messages.JobRequest(rs.toAbsolutePath().toString(), build.label(),
                     out.toAbsolutePath().toString(), sources);
-            Messages.JobResult r = AgentPlatform.start(job, srcs, ctx, port).get();
+            massa.agent.EnrichmentAgent.Setup enrich = null;
+            if (!gmt.isEmpty()) {
+                if (hgnc == null) throw new IllegalArgumentException("--gmt exige --hgnc (universo = genes codificantes)");
+                massa.gene.HgncTable table = massa.gene.HgncTable.load(hgnc);
+                List<massa.enrich.GeneSets.GeneSet> sets = new ArrayList<>();
+                for (Path g : gmt) sets.addAll(massa.enrich.GeneSets.readGmt(g, g.getFileName().toString().replaceFirst("\\.gmt$", ""), table).sets());
+                enrich = new massa.agent.EnrichmentAgent.Setup(sets, table.proteinCodingSymbols());
+            }
+            Messages.JobResult r = AgentPlatform.start(job, srcs, ctx, port, enrich).get();
             System.out.println("status=" + r.status());
             System.out.println("run_id=" + r.runId());
             System.out.println("db=" + r.dbPath());

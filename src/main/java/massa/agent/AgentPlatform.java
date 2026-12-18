@@ -28,8 +28,15 @@ public final class AgentPlatform {
         return start(job, sources, ctx, DEFAULT_PORT);
     }
 
-    public static synchronized CompletableFuture<Messages.JobResult> start(Messages.JobRequest job,
+    public static CompletableFuture<Messages.JobResult> start(Messages.JobRequest job,
             List<AnnotationSource> sources, CoordinatorContext ctx, int port) throws StaleProxyException {
+        return start(job, sources, ctx, port, null);
+    }
+
+    /** enrichOrNull: conjuntos de genes e universo do EnrichmentAgent; null = enriquecimento SKIPPED. */
+    public static synchronized CompletableFuture<Messages.JobResult> start(Messages.JobRequest job,
+            List<AnnotationSource> sources, CoordinatorContext ctx, int port, EnrichmentAgent.Setup enrichOrNull)
+            throws StaleProxyException {
         CompletableFuture<Messages.JobResult> future = new CompletableFuture<>();
         AtomicReference<Messages.JobResult> result = new AtomicReference<>();
         Runtime rt = Runtime.instance();
@@ -54,7 +61,8 @@ public final class AgentPlatform {
                     new Object[] {s}));
         }
         agents.add(main.createNewAgent("coordinator" + suffix, CoordinatorAgent.class.getName(), new Object[] {ctx}));
-        agents.add(main.createNewAgent("enrichment" + suffix, EnrichmentAgent.class.getName(), new Object[0]));
+        agents.add(main.createNewAgent("enrichment" + suffix, EnrichmentAgent.class.getName(),
+                enrichOrNull == null ? new Object[0] : new Object[] {enrichOrNull}));
         java.util.function.Consumer<Messages.JobResult> onResult = result::set;
         agents.add(main.createNewAgent("interface" + suffix, InterfaceAgent.class.getName(),
                 new Object[] {job, onResult}));

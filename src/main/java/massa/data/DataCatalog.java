@@ -70,6 +70,14 @@ public final class DataCatalog {
                     "https://github.com/obophenotype/human-phenotype-ontology/releases/latest/download/genes_to_phenotype.txt"),
                     null, "HPO: uso livre com atribuicao (https://hpo.jax.org/license; conferir)"));
         }
+        for (GenomeBuild b : GenomeBuild.values()) { // conjuntos de genes: nao dependem do build
+            all.add(new Entry("reactome", b, List.of("https://reactome.org/download/current/ReactomePathways.gmt.zip"),
+                    null, "Reactome CC BY 4.0 (conferir)"));
+            all.add(Entry.manual("go", b, "GO CC BY 4.0 (conferir)",
+                    "Baixe um GMT do Gene Ontology por gene (BP, MF ou CC) com simbolos HGNC, gerado a partir das anotacoes "
+                            + "mensais de https://geneontology.org/docs/downloads/, e salve em <dir>/go/. O arquivo da "
+                            + "Reactome vem compactado (.zip): extraia o .gmt antes de usar em 'massa enrich'."));
+        }
         for (GenomeBuild b : GenomeBuild.values()) { // associacoes por rsID: nao depende do build
             all.add(new Entry("gwas", b, List.of("https://www.ebi.ac.uk/gwas/api/search/downloads/alternative"),
                     null, "EBI terms of use (https://www.ebi.ac.uk/gwas/docs/file-downloads)"));

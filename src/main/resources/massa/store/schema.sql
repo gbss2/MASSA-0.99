@@ -72,3 +72,8 @@ CREATE TABLE IF NOT EXISTS genotype (
   run_id VARCHAR NOT NULL, vkey VARCHAR NOT NULL, sample VARCHAR NOT NULL, gt VARCHAR, dp INTEGER, gq INTEGER,
   PRIMARY KEY (run_id, vkey, sample)
 );
+CREATE TABLE IF NOT EXISTS enrichment (
+  run_id VARCHAR NOT NULL, collection VARCHAR NOT NULL, term_id VARCHAR NOT NULL, description VARCHAR,
+  k INTEGER, big_k INTEGER, n INTEGER, big_n INTEGER, ratio DOUBLE, p DOUBLE, q DOUBLE, genes VARCHAR,
+  PRIMARY KEY (run_id, collection, term_id)
+);

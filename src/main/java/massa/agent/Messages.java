@@ -25,7 +25,7 @@ public final class Messages {
     public record SourceStatus(@JsonProperty("name") String name, @JsonProperty("version") String version,
                                @JsonProperty("mode") String mode, @JsonProperty("available") boolean available) {}
 
-    public record EnrichRequest(@JsonProperty("run_id") String runId) {}
+    public record EnrichRequest(@JsonProperty("run_id") String runId, @JsonProperty("db_path") String dbPath) {}
 
     public record EnrichResult(@JsonProperty("run_id") String runId, @JsonProperty("status") String status) {}
 

@@ -101,7 +101,7 @@ public final class CoordinatorAgent extends Agent {
             try {
                 Messages.JobResult result = execute();
                 reply(ACLMessage.INFORM, result);
-                Messages.EnrichResult enrich = enrich(result.runId());
+                Messages.EnrichResult enrich = enrich(result.runId(), result.dbPath());
                 reply(ACLMessage.INFORM, enrich);
             } catch (Exception e) {
                 LOG.error("execucao {} falhou: {}", conv, e.toString());
@@ -172,14 +172,14 @@ public final class CoordinatorAgent extends Agent {
             }
         }
 
-        private Messages.EnrichResult enrich(String runId) throws FIPAException {
+        private Messages.EnrichResult enrich(String runId, String dbPath) throws FIPAException {
             List<AID> agents = Df.search(myAgent, "enrichment");
             if (agents.isEmpty()) return new Messages.EnrichResult(runId, "UNAVAILABLE");
             ACLMessage req = new ACLMessage(ACLMessage.REQUEST);
             req.addReceiver(agents.get(0));
             req.setConversationId(conv);
             req.setReplyWith(conv + "-enrich");
-            myAgent.send(Messages.fill(req, new Messages.EnrichRequest(runId)));
+            myAgent.send(Messages.fill(req, new Messages.EnrichRequest(runId, dbPath)));
             MessageTemplate t = MessageTemplate.and(Messages.of(ACLMessage.INFORM, Messages.EnrichResult.class),
                     MessageTemplate.MatchInReplyTo(conv + "-enrich"));
             ACLMessage m = myAgent.blockingReceive(t, ENRICH_WAIT_MS);

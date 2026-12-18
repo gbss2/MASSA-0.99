@@ -5,3 +5,5 @@ filters:
   consequence: { enabled: true, impacts: ["HIGH", "MODERATE"],
                  always_keep: ["splice_region_variant", "start_lost", "stop_lost"] }
   clinvar_rescue: { enabled: true, min_stars: 2 }
+acmg:
+  frequency: { ba1: 0.05, bs1: 0.01, pm2: 0.0001 }

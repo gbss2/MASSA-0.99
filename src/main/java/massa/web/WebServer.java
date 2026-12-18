@@ -24,6 +24,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Properties;
+import java.sql.Connection;
+import java.sql.DriverManager;
 import massa.analysis.AnalysisRunner.InputType;
 import massa.core.GenomeBuild;
 
@@ -113,6 +117,14 @@ public final class WebServer implements AutoCloseable {
             if (!runs.delete(ctx.pathParam("id"))) throw new NotFoundResponse("execucao nao encontrada");
             ctx.status(204);
         });
+        a.get("/api/runs/{id}/variants", ctx -> {
+            Map<String, String> q = new java.util.HashMap<>();
+            ctx.queryParamMap().forEach((k, v) -> { if (!v.isEmpty()) q.put(k, v.get(0)); });
+            VariantQuery.Params p = VariantQuery.Params.parse(q);
+            withDb(run(ctx), (c, rid) -> ctx.json(new VariantQuery(c, rid).page(p)));
+        });
+        a.get("/api/runs/{id}/variants/{vkey}", ctx -> withDb(run(ctx), (c, rid) -> ctx.json(
+                new VariantQuery(c, rid).detail(ctx.pathParam("vkey")).orElseThrow(() -> new NotFoundResponse("variante nao encontrada")))));
         a.get("/api/sources", ctx -> {
             String asm = ctx.queryParam("assembly");
             ctx.json(runs.sources(asm == null || asm.isBlank() ? GenomeBuild.GRCH38 : GenomeBuild.parse(asm)));
@@ -217,6 +229,18 @@ public final class WebServer implements AutoCloseable {
 
     private RunService.Run run(Context ctx) {
         return runs.get(ctx.pathParam("id")).orElseThrow(() -> new NotFoundResponse("execucao nao encontrada"));
+    }
+
+    interface DbWork { void run(Connection c, String dbRunId) throws Exception; }
+
+    /** Conexao so de leitura ao DuckDB de uma execucao concluida. */
+    static void withDb(RunService.Run r, DbWork w) throws Exception {
+        if (r.state() != RunService.State.DONE || r.dbRunId().isEmpty()) throw new ConflictResponse("execucao ainda nao concluida");
+        Properties props = new Properties();
+        props.setProperty("duckdb.read_only", "true");
+        try (Connection c = DriverManager.getConnection("jdbc:duckdb:" + r.db().toAbsolutePath(), props)) {
+            w.run(c, r.dbRunId().get());
+        }
     }
 
     static InputType inputType(String raw) {

@@ -130,6 +130,25 @@ class WebServerTest {
         assertThat(list).hasSize(1);
     }
 
+    @Test void variantesPaginadasEDetalhePelaApi() throws Exception {
+        String id = om.readTree(submit("fake").body()).get("id").asText();
+        waitState(id, "DONE");
+        var page = http.send(req("/api/runs/" + id + "/variants?size=5&sort=chrom_pos").build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(page.statusCode()).isEqualTo(200);
+        JsonNode p = om.readTree(page.body());
+        assertThat(p.get("total").asLong()).isEqualTo(8);
+        assertThat(p.get("rows")).hasSize(5);
+        assertThat(http.send(req("/api/runs/" + id + "/variants?sort=xyz").build(), HttpResponse.BodyHandlers.ofString())
+                .statusCode()).isEqualTo(400);
+        String vkey = p.get("rows").get(0).get("vkey").asText();
+        String enc = java.net.URLEncoder.encode(vkey, StandardCharsets.UTF_8);
+        var det = http.send(req("/api/runs/" + id + "/variants/" + enc).build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(det.statusCode()).isEqualTo(200);
+        assertThat(om.readTree(det.body()).get("vkey").asText()).isEqualTo(vkey);
+        assertThat(http.send(req("/api/runs/" + id + "/variants/GRCh38%3A1%3A999%3AA%3AG").build(), HttpResponse.BodyHandlers.ofString())
+                .statusCode()).isEqualTo(404);
+    }
+
     @Test void segundaSubmissaoDuranteExecucaoDa409() throws Exception {
         var first = submit("slow");
         assertThat(first.statusCode()).isEqualTo(201);

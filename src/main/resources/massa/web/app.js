@@ -218,6 +218,146 @@ function abrirExecucao(r) {
   if (r.state === 'DONE') mostrar('variantes'); else { acompanhar(r.id); mostrar('progresso'); }
 }
 
+// ---------- Variantes ----------
+const COLUNAS = [
+  ['rank', 'Rank', 'rank'], ['vkey', 'Variante', null], ['gene', 'Gene', 'gene'], ['consequence', 'Consequência', null],
+  ['af', 'AF (gnomAD)', 'af'], ['clinvar', 'ClinVar', null], ['stars', 'Estrelas', null], ['score', 'Score', 'score'],
+  ['points', 'Pontos', 'points'], ['label', 'Classe', null]
+];
+const tabela = { pagina: 1, tamanho: 50, sort: 'rank', dir: 'asc', total: 0 };
+
+function celula(v) {
+  if (v === null || v === undefined) return '—';
+  if (typeof v === 'object' && v.status) return v.status === 'NOT_QUERIED' ? 'n/c' : (v.status === 'ERROR' ? 'erro' : '—');
+  if (typeof v === 'number' && !Number.isInteger(v)) return v.toFixed(3);
+  return String(v);
+}
+
+function rotuloClasse(l) { return l ? l + ' (sugestão)' : '—'; }
+
+async function carregarVariantes() {
+  const id = estado.execucao;
+  if (!id) return;
+  document.getElementById('var-execucao').textContent = 'Execução ' + id;
+  const f = document.getElementById('var-filtros');
+  const q = new URLSearchParams({ page: tabela.pagina, size: tabela.tamanho, sort: tabela.sort, dir: tabela.dir });
+  for (const n of ['gene', 'min_score', 'class', 'passed']) if (f[n].value) q.set(n, f[n].value);
+  const dados = await api('/api/runs/' + encodeURIComponent(id) + '/variants?' + q.toString());
+  tabela.total = dados.total;
+  const cab = document.querySelector('#tabela-variantes thead');
+  limpar(cab);
+  const trc = el('tr');
+  for (const [, titulo, ordem] of COLUNAS) {
+    const th = el('th', ordem ? { class: 'ordenavel' } : null, titulo + (ordem === tabela.sort ? (tabela.dir === 'asc' ? ' ▲' : ' ▼') : ''));
+    if (ordem) th.addEventListener('click', () => {
+      tabela.dir = tabela.sort === ordem && tabela.dir === 'asc' ? 'desc' : 'asc';
+      tabela.sort = ordem; tabela.pagina = 1;
+      carregarVariantes().catch(erroGeral);
+    });
+    trc.appendChild(th);
+  }
+  cab.appendChild(trc);
+  const corpo = document.querySelector('#tabela-variantes tbody');
+  limpar(corpo);
+  for (const r of dados.rows) {
+    const tr = el('tr', { class: 'clicavel' });
+    for (const [campo] of COLUNAS) tr.appendChild(el('td', null, campo === 'label' ? rotuloClasse(r.label) : celula(r[campo])));
+    tr.addEventListener('click', () => detalhe(r.vkey).catch(erroGeral));
+    corpo.appendChild(tr);
+  }
+  const paginas = Math.max(1, Math.ceil(dados.total / tabela.tamanho));
+  document.getElementById('var-pagina').textContent = 'página ' + tabela.pagina + ' de ' + paginas + ' (' + dados.total + ' variantes)';
+  document.getElementById('var-anterior').disabled = tabela.pagina <= 1;
+  document.getElementById('var-proxima').disabled = tabela.pagina >= paginas;
+}
+
+function secao(painel, titulo) { painel.appendChild(el('h3', null, titulo)); }
+
+function link(href, texto) {
+  const a = el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, texto);
+  return a;
+}
+
+async function detalhe(vkey) {
+  const d = await api('/api/runs/' + encodeURIComponent(estado.execucao) + '/variants/' + encodeURIComponent(vkey));
+  const p = document.getElementById('var-detalhe');
+  limpar(p);
+  p.hidden = false;
+  p.appendChild(el('h2', null, d.vkey + (d.input_id ? ' (' + d.input_id + ')' : '')));
+  const fechar = el('button', { type: 'button' }, 'Fechar');
+  fechar.addEventListener('click', () => { p.hidden = true; });
+  p.appendChild(fechar);
+  if (d.classification) {
+    p.appendChild(el('p', null, 'Classe: ' + rotuloClasse(d.classification.label) + ' com ' + d.classification.points + ' pontos'));
+    p.appendChild(el('p', { class: 'legenda' }, d.classification.disclaimer));
+  }
+  if (d.ranking) p.appendChild(el('p', null, d.ranking.explain));
+  document.dispatchEvent(new CustomEvent('massa:detalhe', { detail: { painel: p, variante: d } }));
+  secao(p, 'Evidências');
+  const te = el('table');
+  const h = el('tr');
+  for (const t of ['Código', 'Estado', 'Pontos', 'Justificativa', 'Fontes']) h.appendChild(el('th', null, t));
+  te.appendChild(h);
+  for (const e of d.evidence) {
+    const tr = el('tr');
+    for (const v of [e.code, e.state, e.points, e.rationale, e.source_ids.join(', ')]) tr.appendChild(el('td', null, v));
+    te.appendChild(tr);
+  }
+  p.appendChild(te);
+  secao(p, 'Anotações por fonte');
+  for (const [fonte, info] of Object.entries(d.annotations)) {
+    p.appendChild(el('h4', null, fonte + (info.version ? ' (' + info.version + ')' : '')));
+    const t = el('table');
+    for (const [campo, valor] of Object.entries(info.fields)) {
+      if (campo === 'vep.all_transcripts_json') continue;
+      const tr = el('tr');
+      tr.appendChild(el('td', null, campo));
+      tr.appendChild(el('td', null, celula(valor)));
+      t.appendChild(tr);
+    }
+    p.appendChild(t);
+  }
+  if (Array.isArray(d.transcripts) && d.transcripts.length) {
+    secao(p, 'Transcritos');
+    const t = el('table');
+    for (const tx of d.transcripts) {
+      const tr = el('tr');
+      tr.appendChild(el('td', null, JSON.stringify(tx)));
+      t.appendChild(tr);
+    }
+    p.appendChild(t);
+  }
+  if (d.genotypes.length) {
+    secao(p, 'Genótipos');
+    const t = el('table');
+    for (const g of d.genotypes) {
+      const tr = el('tr');
+      for (const v of [g.sample, g.gt, 'DP ' + celula(g.dp), 'GQ ' + celula(g.gq)]) tr.appendChild(el('td', null, v));
+      t.appendChild(tr);
+    }
+    p.appendChild(t);
+  }
+  secao(p, 'Links externos');
+  const ul = el('ul');
+  const nomes = { clinvar: 'ClinVar', gnomad: 'gnomAD', ensembl: 'Ensembl', dbsnp: 'dbSNP' };
+  for (const [k, href] of Object.entries(d.links)) {
+    if (!/^https:\/\//.test(href)) continue;
+    const li = el('li'); li.appendChild(link(href, nomes[k] || k)); ul.appendChild(li);
+  }
+  p.appendChild(ul);
+  p.scrollIntoView({ behavior: 'smooth' });
+}
+
+document.addEventListener('massa:tela', e => { if (e.detail === 'variantes') { tabela.pagina = 1; carregarVariantes().catch(erroGeral); } });
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('var-filtros').addEventListener('submit', ev => {
+    ev.preventDefault(); tabela.pagina = 1; carregarVariantes().catch(erroGeral);
+  });
+  document.getElementById('var-anterior').addEventListener('click', () => { tabela.pagina--; carregarVariantes().catch(erroGeral); });
+  document.getElementById('var-proxima').addEventListener('click', () => { tabela.pagina++; carregarVariantes().catch(erroGeral); });
+});
+
 document.addEventListener('DOMContentLoaded', () => {
   for (const b of document.querySelectorAll('nav button')) b.addEventListener('click', () => mostrar(b.dataset.tela));
   document.getElementById('form-nova').addEventListener('submit', enviar);

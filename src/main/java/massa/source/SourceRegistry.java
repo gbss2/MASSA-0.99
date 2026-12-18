@@ -9,6 +9,7 @@ import java.util.Set;
 import massa.core.GenomeBuild;
 import massa.core.VariantNormalizer;
 import massa.data.DataManager;
+import massa.source.api.MyVariantSource;
 import massa.source.api.VepRestSource;
 import massa.source.file.ClinvarSource;
 import massa.source.file.GnomadSource;
@@ -42,7 +43,8 @@ public final class SourceRegistry {
                         c -> new ClinvarSource(c.data().resolve("clinvar", c.build()), c.build(), c.normalizer()))
                 .register("gnomad", AccessMode.FILE,
                         c -> new GnomadSource(c.data().dir("gnomad", c.build()), c.build(), c.normalizer()))
-                .register("vep", AccessMode.API, c -> new VepRestSource(c.http(), c.build()));
+                .register("vep", AccessMode.API, c -> new VepRestSource(c.http(), c.build()))
+                .register("myvariant", AccessMode.API, c -> new MyVariantSource(c.http(), c.build()));
     }
 
     public Set<String> names() { return entries.keySet(); }

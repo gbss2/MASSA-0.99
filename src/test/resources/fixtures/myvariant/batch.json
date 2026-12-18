@@ -1,0 +1,11 @@
+[
+ {"query":"chr19:g.44908684T>C","_id":"chr19:g.44908684T>C","_version":1,"_score":1.0,
+  "cadd":{"_license":"http://bit.ly/2TIuab9","phred":23.1},
+  "dbsnp":{"_license":"http://bit.ly/2AqoLOc","rsid":"rs429358"},
+  "gnomad_exome":{"_license":"http://bit.ly/2I1cl1I","af":{"af":0.1503}},
+  "gnomad_genome":{"_license":"http://bit.ly/2I1cl1I","af":{"af":0.1534}}},
+ {"query":"chr1:g.230817770G>A","_id":"chr1:g.230817770G>A","_version":1,"_score":1.0,
+  "dbsnp":{"_license":"http://bit.ly/2AqoLOc","rsid":"rs79776210"},
+  "gnomad_genome":{"_license":"http://bit.ly/2I1cl1I","af":{"af":0.0021}}},
+ {"query":"chr1:g.1A>T","notfound":true}
+]

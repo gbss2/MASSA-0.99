@@ -46,6 +46,14 @@ public final class DataCatalog {
                             + "https://gnomad.broadinstitute.org/downloads para <dir>/gnomad/" + b.label()
                             + "/. Tamanho: centenas de GB."));
         }
+        for (GenomeBuild b : GenomeBuild.values()) {
+            String f = "revel_" + b.label().toLowerCase(java.util.Locale.ROOT) + ".tsv.gz";
+            all.add(Entry.manual("revel", b, "REVEL: uso nao comercial (conferir)",
+                    "Baixe o REVEL de https://sites.google.com/site/revelgenomics/downloads (licenca: uso nao comercial; "
+                            + "confira os termos). Converta para TSV com as colunas chrom, pos, ref, alt, revel na "
+                            + "coordenada do " + b.label() + ", ordene, comprima com bgzip e indexe com "
+                            + "'tabix -s1 -b2 -e2 -S1'. Copie " + f + " e " + f + ".tbi para <dir>/revel/" + b.label() + "/."));
+        }
         all.add(new Entry("alphamissense", GenomeBuild.GRCH38,
                 List.of("https://zenodo.org/records/10813168/files/AlphaMissense_hg38.tsv.gz"), null, "CC BY 4.0"));
         return new DataCatalog(all);

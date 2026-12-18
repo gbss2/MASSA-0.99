@@ -14,6 +14,7 @@ import massa.source.api.VepRestSource;
 import massa.source.file.AlphaMissenseSource;
 import massa.source.file.ClinvarSource;
 import massa.source.file.GnomadSource;
+import massa.source.file.RevelSource;
 import massa.store.AnnotationCache;
 
 /** Fontes disponiveis pelo nome usado em --sources. Fontes API exigem --allow-online e passam pelo cache. */
@@ -46,6 +47,8 @@ public final class SourceRegistry {
                         c -> new GnomadSource(c.data().dir("gnomad", c.build()), c.build(), c.normalizer()))
                 .register("alphamissense", AccessMode.FILE,
                         c -> new AlphaMissenseSource(c.data().resolve("alphamissense", c.build()), c.build()))
+                .register("revel", AccessMode.FILE, c -> new RevelSource(c.data().dir("revel", c.build())
+                        .resolve("revel_" + c.build().label().toLowerCase(java.util.Locale.ROOT) + ".tsv.gz"), c.build()))
                 .register("vep", AccessMode.API, c -> new VepRestSource(c.http(), c.build()))
                 .register("myvariant", AccessMode.API, c -> new MyVariantSource(c.http(), c.build()));
     }

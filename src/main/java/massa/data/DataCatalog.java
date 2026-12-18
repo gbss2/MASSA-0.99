@@ -68,7 +68,7 @@ public final class DataCatalog {
         for (GenomeBuild b : GenomeBuild.values()) { // ontologia e anotacoes por gene: nao dependem do build
             all.add(new Entry("hpo", b, List.of("https://purl.obolibrary.org/obo/hp.obo",
                     "https://github.com/obophenotype/human-phenotype-ontology/releases/latest/download/genes_to_phenotype.txt"),
-                    null, "HPO: uso livre com atribuicao (https://hpo.jax.org/license; conferir)"));
+                    null, "HPO: uso livre com atribuicao (https://hpo.jax.org/; conferir)"));
         }
         for (GenomeBuild b : GenomeBuild.values()) { // conjuntos de genes: nao dependem do build
             all.add(new Entry("reactome", b, List.of("https://reactome.org/download/current/ReactomePathways.gmt.zip"),

@@ -33,7 +33,7 @@ são estas, e cada uma exige uma ação explícita:
 | `data download` | nada sobre as variantes; só baixa arquivos | sites de cada base |
 
 Genótipos, IDs de amostra, nomes de arquivo e o conteúdo do VCF não são enviados por nenhuma dessas rotas.
-Detalhes em `docs/privacidade.md`.
+Detalhes em [privacidade.md](privacidade.md).
 
 ## massa data download
 

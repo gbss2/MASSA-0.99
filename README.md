@@ -81,7 +81,9 @@ da saída está descrito em [docs/formato-de-saida.md](docs/formato-de-saida.md)
 | MyVariant.info | API | licenças das fontes de origem | online, com `--allow-online` |
 | ClinPGx | API | CC BY-SA 4.0 | online, com `--allow-online` |
 
-Os itens marcados "conferir" ainda não tiveram os termos revistos por uma pessoa.
+Os itens marcados "conferir" ainda não tiveram os termos revistos por uma pessoa. A tabela completa, com
+redistribuição, uso comercial e endereço dos termos, está em [DATA_LICENSES.md](DATA_LICENSES.md); o que o
+MASSA guarda e envia está em [docs/privacidade.md](docs/privacidade.md).
 
 ## O que mudou em relação à 0.99
 

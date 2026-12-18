@@ -122,7 +122,7 @@ class AnnotateCommandTest {
     }
 
     @Test void ajudaListaTodosOsSubcomandos() {
-        assertThat(Main.commandLine().getSubcommands().keySet()).contains("data", "annotate", "export", "runs", "bench",
+        assertThat(Main.commandLine().getSubcommands().keySet()).contains("data", "annotate", "export", "runs", "serve", "bench",
                 "validate", "enrich", "serve-agents");
         assertThat(Main.commandLine().execute("--help")).isZero();
     }

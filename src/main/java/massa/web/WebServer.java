@@ -1,0 +1,239 @@
+package massa.web;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import io.javalin.Javalin;
+import io.javalin.config.SizeUnit;
+import io.javalin.http.BadRequestResponse;
+import io.javalin.http.ConflictResponse;
+import io.javalin.http.Context;
+import io.javalin.http.ForbiddenResponse;
+import io.javalin.http.NotFoundResponse;
+import io.javalin.http.UnauthorizedResponse;
+import io.javalin.http.UploadedFile;
+import java.io.BufferedInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import massa.analysis.AnalysisRunner.InputType;
+import massa.core.GenomeBuild;
+
+/**
+ * Servidor local da interface (ADR-08): so 127.0.0.1, token em toda rota /api/*, Host e Origin conferidos
+ * (protecao contra DNS rebinding), sem CORS. Os arquivos enviados recebem nomes fixos no diretorio da execucao.
+ */
+public final class WebServer implements AutoCloseable {
+    public static final String HOST = "127.0.0.1";
+    public static final String TOKEN_HEADER = "X-Massa-Token";
+    public static final String TOKEN_COOKIE = "massa_token";
+    static final long MAX_UPLOAD_GB = 2;
+
+    private final RunService runs;
+    private final String token;
+    private final ObjectMapper om = new ObjectMapper();
+    private Javalin app;
+    private int port;
+
+    public WebServer(RunService runs, String token) {
+        if (token == null || !token.matches("[0-9a-f]{32}")) throw new IllegalArgumentException("token deve ter 32 hexadecimais");
+        this.runs = runs;
+        this.token = token;
+    }
+
+    /** Sobe em 127.0.0.1:porta (0 = porta livre) e devolve a porta. */
+    public int start(int requestedPort) {
+        app = Javalin.create(cfg -> {
+            cfg.showJavalinBanner = false;
+            cfg.jetty.defaultHost = HOST;
+            cfg.http.maxRequestSize = MAX_UPLOAD_GB << 30;
+            cfg.jetty.multipartConfig.maxFileSize(MAX_UPLOAD_GB, SizeUnit.GB);
+            cfg.jetty.multipartConfig.maxTotalRequestSize(MAX_UPLOAD_GB, SizeUnit.GB);
+            cfg.jetty.multipartConfig.maxInMemoryFileSize(1, SizeUnit.MB);
+        });
+        app.before(this::guard);
+        routes(app);
+        app.exception(IllegalArgumentException.class, (e, ctx) -> ctx.status(400).json(error(e.getMessage())));
+        app.start(HOST, requestedPort);
+        port = app.port();
+        return port;
+    }
+
+    public int port() { return port; }
+
+    RunService runs() { return runs; }
+
+    private void routes(Javalin a) {
+        a.get("/", this::index);
+        a.post("/api/runs", this::submit);
+        a.get("/api/runs", ctx -> {
+            ArrayNode arr = om.createArrayNode();
+            for (RunService.Run r : runs.list()) arr.add(runs.json(r));
+            ctx.json(arr);
+        });
+        a.get("/api/runs/{id}", ctx -> ctx.json(runs.json(run(ctx))));
+        a.delete("/api/runs/{id}", ctx -> {
+            if (!runs.delete(ctx.pathParam("id"))) throw new NotFoundResponse("execucao nao encontrada");
+            ctx.status(204);
+        });
+        a.get("/api/sources", ctx -> {
+            String asm = ctx.queryParam("assembly");
+            ctx.json(runs.sources(asm == null || asm.isBlank() ? GenomeBuild.GRCH38 : GenomeBuild.parse(asm)));
+        });
+    }
+
+    /** Host e Origin em toda requisicao; token nas rotas /api/*. */
+    private void guard(Context ctx) {
+        String host = ctx.header("Host");
+        if (!allowedAuthority(host)) throw new ForbiddenResponse("Host nao permitido");
+        String origin = ctx.header("Origin");
+        if (origin != null && !allowedOrigin(origin)) throw new ForbiddenResponse("Origin nao permitido");
+        if (ctx.path().startsWith("/api/")) {
+            String given = ctx.header(TOKEN_HEADER);
+            if (given == null) given = ctx.cookie(TOKEN_COOKIE);
+            if (!tokenOk(given)) throw new UnauthorizedResponse("token ausente ou invalido");
+        }
+    }
+
+    boolean allowedAuthority(String host) {
+        return host != null && (host.equals(HOST + ":" + port) || host.equals("localhost:" + port));
+    }
+
+    boolean allowedOrigin(String origin) {
+        try {
+            URI u = URI.create(origin);
+            return "http".equals(u.getScheme()) && u.getPort() == port && u.getPath() != null && u.getPath().isEmpty()
+                    && (HOST.equals(u.getHost()) || "localhost".equals(u.getHost()));
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private boolean tokenOk(String given) {
+        return given != null && MessageDigest.isEqual(given.getBytes(StandardCharsets.UTF_8), token.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** /?token=... grava o cookie HttpOnly e redireciona para / (o token sai da barra de endereco). */
+    private void index(Context ctx) throws IOException {
+        String q = ctx.queryParam("token");
+        if (q != null) {
+            if (!tokenOk(q)) throw new UnauthorizedResponse("token invalido");
+            ctx.header("Set-Cookie", TOKEN_COOKIE + "=" + token + "; Path=/; HttpOnly; SameSite=Strict");
+            ctx.redirect("/");
+            return;
+        }
+        ctx.contentType("text/html; charset=utf-8");
+        try (InputStream in = WebServer.class.getResourceAsStream("/massa/web/index.html")) {
+            if (in == null) {
+                ctx.result("<!DOCTYPE html><html><body><p>MASSA - somente para pesquisa; nao validado para uso diagnostico.</p></body></html>");
+            } else {
+                ctx.result(in.readAllBytes());
+            }
+        }
+    }
+
+    private void submit(Context ctx) throws IOException {
+        UploadedFile input = ctx.uploadedFile("input");
+        if (input == null) throw new BadRequestResponse("envie o arquivo no campo 'input'");
+        String assembly = ctx.formParam("assembly");
+        if (assembly == null || assembly.isBlank()) throw new BadRequestResponse("escolha o build (GRCh38 ou GRCh37)");
+        GenomeBuild build = GenomeBuild.parse(assembly.trim());
+        InputType type = inputType(ctx.formParam("input_type"));
+        List<String> hpo = list(ctx.formParam("hpo"));
+        for (String t : hpo) {
+            if (!t.matches("HP:\\d{7}")) throw new BadRequestResponse("termo HPO invalido: " + t);
+        }
+        String src = ctx.formParam("sources");
+        List<String> sources = src == null || src.isBlank() ? null : list(src);
+        boolean online = "true".equalsIgnoreCase(ctx.formParam("allow_online")) || "on".equalsIgnoreCase(ctx.formParam("allow_online"));
+        RunService.Run run;
+        try {
+            run = runs.reserve();
+        } catch (RunService.BusyException e) {
+            throw new ConflictResponse(e.getMessage());
+        }
+        try {
+            Path in = save(input, run.inputDir(), type);
+            Path bed = ctx.uploadedFile("bed") == null ? null : copy(ctx.uploadedFile("bed").content(), run.inputDir().resolve("regions.bed"));
+            Path ped = ctx.uploadedFile("ped") == null ? null : copy(ctx.uploadedFile("ped").content(), run.inputDir().resolve("family.ped"));
+            if (ped != null && type != InputType.VCF) throw new BadRequestResponse("PED so com VCF");
+            runs.start(run, new RunService.Submission(type, build.label(), hpo, sources, online, displayName(input.filename()),
+                    in, bed, ped, null));
+        } catch (IOException | RuntimeException e) {
+            runs.release(run);
+            throw e;
+        }
+        ctx.status(201).json(runs.json(run));
+    }
+
+    private RunService.Run run(Context ctx) {
+        return runs.get(ctx.pathParam("id")).orElseThrow(() -> new NotFoundResponse("execucao nao encontrada"));
+    }
+
+    static InputType inputType(String raw) {
+        if (raw == null || raw.isBlank()) return InputType.VCF;
+        return switch (raw.trim().toLowerCase(Locale.ROOT)) {
+            case "vcf" -> InputType.VCF;
+            case "tsv" -> InputType.TSV;
+            case "rs" -> InputType.RS;
+            default -> throw new BadRequestResponse("input_type deve ser vcf, tsv ou rs");
+        };
+    }
+
+    /** Nome fixo pelo tipo e pelo conteudo (gzip/BGZF pelos bytes iniciais), nunca o nome enviado. */
+    static Path save(UploadedFile f, Path dir, InputType type) throws IOException {
+        try (BufferedInputStream in = new BufferedInputStream(f.content())) {
+            in.mark(2);
+            int b0 = in.read();
+            int b1 = in.read();
+            in.reset();
+            boolean gz = b0 == 0x1f && b1 == 0x8b;
+            String name = switch (type) {
+                case VCF -> gz ? "input.vcf.gz" : "input.vcf";
+                case TSV -> gz ? "input.tsv.gz" : "input.tsv";
+                case RS -> "input.txt";
+            };
+            return copy(in, dir.resolve(name));
+        }
+    }
+
+    private static Path copy(InputStream in, Path target) throws IOException {
+        try (in) {
+            Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+        return target;
+    }
+
+    /** Nome do arquivo do cliente so para exibicao: sem diretorios, so caracteres comuns, ate 120. */
+    static String displayName(String raw) {
+        if (raw == null) return "";
+        String base = raw.replace('\\', '/');
+        base = base.substring(base.lastIndexOf('/') + 1).replaceAll("[^A-Za-z0-9._ -]", "_");
+        return base.length() > 120 ? base.substring(0, 120) : base;
+    }
+
+    private static List<String> list(String csv) {
+        if (csv == null || csv.isBlank()) return List.of();
+        List<String> out = new ArrayList<>();
+        for (String s : Arrays.asList(csv.split(","))) if (!s.isBlank()) out.add(s.trim());
+        return out;
+    }
+
+    private java.util.Map<String, String> error(String msg) {
+        return java.util.Map.of("error", msg == null ? "erro" : msg);
+    }
+
+    @Override
+    public void close() {
+        if (app != null) app.stop();
+        runs.close();
+    }
+}

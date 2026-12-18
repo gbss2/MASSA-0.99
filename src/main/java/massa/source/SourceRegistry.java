@@ -78,6 +78,13 @@ public final class SourceRegistry {
 
     public Set<String> names() { return entries.keySet(); }
 
+    /** Modo de acesso de uma fonte registrada. */
+    public AccessMode mode(String name) {
+        Entry e = entries.get(name);
+        if (e == null) throw new IllegalArgumentException("fonte desconhecida: " + name);
+        return e.mode();
+    }
+
     /** Fonte de arquivo que nao abriu (base nao instalada, sem indice ou arquivo ausente). Codigo de saida 3. */
     public static final class NotInstalledException extends IllegalStateException {
         public NotInstalledException(String msg, Throwable cause) { super(msg, cause); }

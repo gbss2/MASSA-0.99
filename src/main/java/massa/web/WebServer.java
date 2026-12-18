@@ -25,11 +25,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Properties;
-import java.sql.Connection;
-import java.sql.DriverManager;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import massa.analysis.AnalysisRunner.InputType;
+import massa.analysis.AnalysisRunner;
 import massa.core.GenomeBuild;
+import massa.store.MassaStore;
 
 /**
  * Servidor local da interface (ADR-08): so 127.0.0.1, token em toda rota /api/*, Host e Origin conferidos
@@ -121,10 +123,49 @@ public final class WebServer implements AutoCloseable {
             Map<String, String> q = new java.util.HashMap<>();
             ctx.queryParamMap().forEach((k, v) -> { if (!v.isEmpty()) q.put(k, v.get(0)); });
             VariantQuery.Params p = VariantQuery.Params.parse(q);
-            withDb(run(ctx), (c, rid) -> ctx.json(new VariantQuery(c, rid).page(p)));
+            withDb(run(ctx), (st, rid) -> ctx.json(new VariantQuery(st.connection(), rid).page(p)));
         });
-        a.get("/api/runs/{id}/variants/{vkey}", ctx -> withDb(run(ctx), (c, rid) -> ctx.json(
-                new VariantQuery(c, rid).detail(ctx.pathParam("vkey")).orElseThrow(() -> new NotFoundResponse("variante nao encontrada")))));
+        a.get("/api/runs/{id}/variants/{vkey}", ctx -> withDb(run(ctx), (st, rid) -> ctx.json(
+                new VariantQuery(st.connection(), rid).detail(ctx.pathParam("vkey")).orElseThrow(() -> new NotFoundResponse("variante nao encontrada")))));
+        a.get("/api/runs/{id}/enrichment", ctx -> withDb(run(ctx), (st, rid) -> ctx.json(Exports.enrichment(st, rid))));
+        a.get("/api/runs/{id}/export", ctx -> {
+            String fmt = ctx.queryParam("format");
+            if (fmt == null || !AnalysisRunner.FORMATS.contains(fmt)) {
+                throw new BadRequestResponse("format deve ser um de " + String.join(", ", AnalysisRunner.FORMATS));
+            }
+            RunService.Run r = run(ctx);
+            Path[] file = new Path[1];
+            withDb(r, (st, rid) -> file[0] = AnalysisRunner.export(st, rid, List.of(fmt), r.dir().resolve("export")).get(0));
+            ctx.header("Content-Disposition", "attachment; filename=\"massa-" + r.id() + "." + Exports.extension(fmt) + "\"");
+            ctx.contentType(Exports.contentType(fmt));
+            ctx.result(Files.newInputStream(file[0]));
+        });
+        a.get("/api/runs/{id}/track/{file}", ctx -> {
+            RunService.Run r = run(ctx);
+            String f = ctx.pathParam("file");
+            if (!f.equals("massa.vcf.gz") && !f.equals("massa.vcf.gz.tbi")) throw new NotFoundResponse("arquivo desconhecido");
+            Path dir = r.dir().resolve("track");
+            synchronized (r) {
+                if (!Files.isRegularFile(dir.resolve("massa.vcf.gz.tbi"))) {
+                    withDb(r, (st, rid) -> AnalysisRunner.export(st, rid, List.of("vcf"), dir));
+                }
+            }
+            seekable(ctx, dir.resolve(f), "application/octet-stream");
+        });
+        a.get("/api/reference/{file}", ctx -> {
+            Path fasta = runs.fastaOrNull();
+            if (fasta == null) throw new NotFoundResponse("servidor iniciado sem --fasta");
+            Path target = switch (ctx.pathParam("file")) {
+                case "genome.fa" -> fasta;
+                case "genome.fa.fai" -> fasta.resolveSibling(fasta.getFileName() + ".fai");
+                default -> throw new NotFoundResponse("arquivo desconhecido");
+            };
+            if (!Files.isRegularFile(target)) throw new NotFoundResponse("arquivo ausente");
+            seekable(ctx, target, "text/plain");
+        });
+        a.get("/api/info", ctx -> ctx.json(Map.of("fasta", runs.fastaOrNull() != null,
+                "igv", WebServer.class.getResource("/massa/web/vendor/igv.min.js") != null)));
+        a.get("/vendor/igv.min.js", ctx -> asset(ctx, "vendor/igv.min.js", "text/javascript; charset=utf-8"));
         a.get("/api/sources", ctx -> {
             String asm = ctx.queryParam("assembly");
             ctx.json(runs.sources(asm == null || asm.isBlank() ? GenomeBuild.GRCH38 : GenomeBuild.parse(asm)));
@@ -184,6 +225,58 @@ public final class WebServer implements AutoCloseable {
         }
     }
 
+    /** Arquivo com suporte a Range (206), para o igv.js ler pedacos da FASTA, do indice e do VCF. */
+    private static final Pattern RANGE = Pattern.compile("^bytes=(\\d*)-(\\d*)$");
+
+    /**
+     * Atende um arquivo com suporte a um unico intervalo {@code Range: bytes=a-b}. O escritor seekable do
+     * Javalin devolve o arquivo inteiro quando ele e menor que o bloco interno, e clientes como o igv.js
+     * esperam exatamente o intervalo pedido, por isso o recorte e feito aqui.
+     */
+    static void seekable(Context ctx, Path file, String type) throws IOException {
+        long size = Files.size(file);
+        ctx.header("Accept-Ranges", "bytes");
+        ctx.contentType(type);
+        String header = ctx.header("Range");
+        Matcher m = header == null ? null : RANGE.matcher(header.trim());
+        if (m == null || !m.matches() || (m.group(1).isEmpty() && m.group(2).isEmpty())) {
+            ctx.header("Content-Length", Long.toString(size));
+            try (var in = Files.newInputStream(file)) {
+                in.transferTo(ctx.outputStream());
+            }
+            return;
+        }
+        long from;
+        long to;
+        if (m.group(1).isEmpty()) {
+            long suffix = Long.parseLong(m.group(2));
+            from = Math.max(0, size - suffix);
+            to = size - 1;
+        } else {
+            from = Long.parseLong(m.group(1));
+            to = m.group(2).isEmpty() ? size - 1 : Math.min(Long.parseLong(m.group(2)), size - 1);
+        }
+        if (size == 0 || from >= size || from > to) {
+            ctx.status(416).header("Content-Range", "bytes */" + size);
+            return;
+        }
+        long len = to - from + 1;
+        ctx.status(206).header("Content-Range", "bytes " + from + "-" + to + "/" + size);
+        ctx.header("Content-Length", Long.toString(len));
+        try (var ch = java.nio.channels.FileChannel.open(file);
+             var out = java.nio.channels.Channels.newChannel(ctx.outputStream())) {
+            long pos = from;
+            long end = to + 1;
+            while (pos < end) {
+                long n = ch.transferTo(pos, end - pos, out);
+                if (n <= 0) {
+                    break;
+                }
+                pos += n;
+            }
+        }
+    }
+
     private static void asset(Context ctx, String name, String type) throws IOException {
         try (InputStream in = WebServer.class.getResourceAsStream("/massa/web/" + name)) {
             if (in == null) throw new NotFoundResponse(name);
@@ -231,15 +324,18 @@ public final class WebServer implements AutoCloseable {
         return runs.get(ctx.pathParam("id")).orElseThrow(() -> new NotFoundResponse("execucao nao encontrada"));
     }
 
-    interface DbWork { void run(Connection c, String dbRunId) throws Exception; }
+    interface DbWork { void run(MassaStore store, String dbRunId) throws Exception; }
 
-    /** Conexao so de leitura ao DuckDB de uma execucao concluida. */
+    /**
+     * DuckDB de uma execucao concluida. Um acesso por vez a cada execucao (o DuckDB nao aceita duas conexoes
+     * de escrita ao mesmo arquivo), por isso a sincronizacao no objeto da execucao.
+     */
     static void withDb(RunService.Run r, DbWork w) throws Exception {
         if (r.state() != RunService.State.DONE || r.dbRunId().isEmpty()) throw new ConflictResponse("execucao ainda nao concluida");
-        Properties props = new Properties();
-        props.setProperty("duckdb.read_only", "true");
-        try (Connection c = DriverManager.getConnection("jdbc:duckdb:" + r.db().toAbsolutePath(), props)) {
-            w.run(c, r.dbRunId().get());
+        synchronized (r) {
+            try (MassaStore store = MassaStore.open(r.db())) {
+                w.run(store, r.dbRunId().get());
+            }
         }
     }
 

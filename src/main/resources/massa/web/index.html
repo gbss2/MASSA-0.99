@@ -91,12 +91,22 @@
         <button type="button" id="var-proxima">Próxima</button></p>
       <p class="legenda">Legenda: — ausente na fonte; n/c não consultado; erro falha ao consultar a fonte.
         A classe é uma sugestão do motor de regras e não substitui a classificação por especialista.</p>
+      <p id="var-exportar">Baixar:
+        <button type="button" data-formato="tsv">TSV</button>
+        <button type="button" data-formato="html">HTML</button>
+        <button type="button" data-formato="vcf">VCF</button>
+        <button type="button" data-formato="jsonl">JSONL</button>
+        <button type="button" data-formato="parquet">Parquet</button></p>
       <div id="var-detalhe" class="painel" hidden></div>
+      <div id="igv" class="painel" hidden></div>
     </section>
 
     <section id="tela-enriquecimento" class="tela" hidden>
       <h1>Enriquecimento</h1>
-      <p>Disponível após uma execução concluída.</p>
+      <p id="enr-execucao">Disponível após uma execução concluída.</p>
+      <p class="legenda">Listas derivadas de variantes favorecem genes longos; interprete com cautela.</p>
+      <div id="enr-grafico"></div>
+      <table id="tabela-enr"><thead></thead><tbody></tbody></table>
     </section>
 
     <section id="tela-historico" class="tela" hidden>

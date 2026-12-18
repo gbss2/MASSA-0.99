@@ -348,12 +348,117 @@ async function detalhe(vkey) {
   p.scrollIntoView({ behavior: 'smooth' });
 }
 
+// ---------- Enriquecimento ----------
+// identificador do espaco de nomes SVG (nao e buscado na rede)
+const SVG = 'http://www.w3.org/2000/svg';
+
+function svg(tag, attrs, texto) {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, String(v));
+  if (texto !== undefined) e.textContent = String(texto);
+  return e;
+}
+
+async function carregarEnriquecimento() {
+  const id = estado.execucao;
+  if (!id) return;
+  document.getElementById('enr-execucao').textContent = 'Execução ' + id;
+  const linhas = await api('/api/runs/' + encodeURIComponent(id) + '/enrichment');
+  const graf = document.getElementById('enr-grafico');
+  limpar(graf);
+  const top = linhas.filter(l => typeof l.q === 'number' && l.q > 0).slice(0, 20);
+  if (top.length) {
+    const max = Math.max(...top.map(l => -Math.log10(l.q)), 1);
+    const alt = 22, esq = 320, larg = 360;
+    const g = svg('svg', { width: esq + larg + 60, height: top.length * alt + 30, role: 'img',
+      'aria-label': 'Os 20 conjuntos com menor q, comprimento = -log10(q)' });
+    top.forEach((l, i) => {
+      const y = i * alt + 4;
+      const v = -Math.log10(l.q);
+      g.appendChild(svg('text', { x: esq - 6, y: y + 14, 'text-anchor': 'end', 'font-size': 12 },
+        (l.description || l.term_id).slice(0, 48)));
+      g.appendChild(svg('rect', { x: esq, y, width: Math.max(1, v / max * larg), height: alt - 6, fill: '#2b5c8a' }));
+      g.appendChild(svg('text', { x: esq + v / max * larg + 4, y: y + 14, 'font-size': 11 }, v.toFixed(2)));
+    });
+    g.appendChild(svg('text', { x: esq, y: top.length * alt + 24, 'font-size': 12 }, '−log10(q)'));
+    graf.appendChild(g);
+  } else {
+    graf.appendChild(el('p', null, 'Nenhum resultado de enriquecimento nesta execução.'));
+  }
+  const cab = document.querySelector('#tabela-enr thead');
+  limpar(cab);
+  const tr = el('tr');
+  for (const t of ['Coleção', 'Termo', 'Descrição', 'k/K', 'n/N', 'p', 'q', 'Genes']) tr.appendChild(el('th', null, t));
+  cab.appendChild(tr);
+  const corpo = document.querySelector('#tabela-enr tbody');
+  limpar(corpo);
+  for (const l of linhas) {
+    const r = el('tr');
+    for (const v of [l.collection, l.term_id, l.description, l.k + '/' + l.big_k, l.n + '/' + l.big_n,
+      celula(l.p), celula(l.q), l.genes]) r.appendChild(el('td', null, v));
+    corpo.appendChild(r);
+  }
+}
+
+// ---------- Exportacao e genoma ----------
+function baixar(formato) {
+  if (!estado.execucao) return;
+  const a = el('a', { href: '/api/runs/' + encodeURIComponent(estado.execucao) + '/export?format=' + encodeURIComponent(formato),
+    download: '' });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+let infoServidor = null;
+
+async function botaoGenoma(painel, v) {
+  if (!infoServidor) infoServidor = await api('/api/info');
+  const run = await api('/api/runs/' + encodeURIComponent(estado.execucao));
+  if (!infoServidor.igv || !(infoServidor.fasta || run.allow_online)) return;
+  const b = el('button', { type: 'button' }, 'Ver no genoma');
+  b.addEventListener('click', () => abrirIgv(v, run));
+  painel.appendChild(b);
+}
+
+function carregarIgvJs() {
+  if (window.igv) return Promise.resolve();
+  return new Promise((ok, falha) => {
+    const s = el('script', { src: '/vendor/igv.min.js' });
+    s.addEventListener('load', ok);
+    s.addEventListener('error', () => falha(new Error('igv.js nao encontrado')));
+    document.body.appendChild(s);
+  });
+}
+
+async function abrirIgv(v, run) {
+  await carregarIgvJs();
+  const div = document.getElementById('igv');
+  limpar(div);
+  div.hidden = false;
+  const base = '/api/runs/' + encodeURIComponent(run.id) + '/track/';
+  const opcoes = {
+    locus: v.chrom + ':' + Math.max(1, v.pos - 50) + '-' + (v.pos + 50),
+    tracks: [{ name: 'MASSA', type: 'variant', format: 'vcf', url: base + 'massa.vcf.gz', indexURL: base + 'massa.vcf.gz.tbi' }]
+  };
+  if (infoServidor.fasta) {
+    opcoes.reference = { id: run.assembly, fastaURL: '/api/reference/genome.fa', indexURL: '/api/reference/genome.fa.fai' };
+  } else {
+    opcoes.genome = run.assembly === 'GRCh37' ? 'hg19' : 'hg38';
+  }
+  await window.igv.createBrowser(div, opcoes);
+}
+
+document.addEventListener('massa:detalhe', e => botaoGenoma(e.detail.painel, e.detail.variante).catch(erroGeral));
+document.addEventListener('massa:tela', e => { if (e.detail === 'enriquecimento') carregarEnriquecimento().catch(erroGeral); });
+
 document.addEventListener('massa:tela', e => { if (e.detail === 'variantes') { tabela.pagina = 1; carregarVariantes().catch(erroGeral); } });
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('var-filtros').addEventListener('submit', ev => {
     ev.preventDefault(); tabela.pagina = 1; carregarVariantes().catch(erroGeral);
   });
+  for (const b of document.querySelectorAll('[data-formato]')) b.addEventListener('click', () => baixar(b.dataset.formato));
   document.getElementById('var-anterior').addEventListener('click', () => { tabela.pagina--; carregarVariantes().catch(erroGeral); });
   document.getElementById('var-proxima').addEventListener('click', () => { tabela.pagina++; carregarVariantes().catch(erroGeral); });
 });

@@ -93,8 +93,14 @@ class VariantQueryTest {
     @Test void detalheDeVarianteInexistenteEVazioEExistenteTemEvidenciasELinks() throws Exception {
         try (MassaStore s = MassaStore.open(dir.resolve("m.duckdb"))) {
             String run = fill(s, 3);
+            s.connection().createStatement().execute("INSERT INTO llm_literature VALUES ('" + run
+                    + "', 'GRCh38:1:1:A:G', 'afirmacao', '90000001,javascript:x', true, 'RASCUNHO')");
             VariantQuery vq = new VariantQuery(s.connection(), run);
             assertThat(vq.detail("GRCh38:1:999:A:G")).isEmpty();
+            JsonNode lit = vq.detail("GRCh38:1:1:A:G").orElseThrow().get("literature");
+            assertThat(lit).hasSize(1);
+            assertThat(lit.get(0).get("pmids")).hasSize(1);
+            assertThat(lit.get(0).get("status").asText()).isEqualTo("RASCUNHO");
             JsonNode d = vq.detail("GRCh38:1:1:A:G").orElseThrow();
             assertThat(d.get("evidence").get(0).get("code").asText()).isEqualTo("PM2");
             assertThat(d.get("evidence").get(0).get("source_ids").get(0).asText()).isEqualTo("gnomad:4.1");

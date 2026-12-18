@@ -337,6 +337,21 @@ async function detalhe(vkey) {
     }
     p.appendChild(t);
   }
+  const lit = (d.literature || []).filter(c => c.verified);
+  if (lit.length) {
+    secao(p, 'Literatura (rascunho — requer revisão)');
+    const ul = el('ul');
+    for (const c of lit) {
+      const li = el('li', null, c.claim + ' ');
+      for (const pmid of c.pmids) {
+        if (!/^\d{1,9}$/.test(pmid)) continue;
+        li.appendChild(link('https://pubmed.ncbi.nlm.nih.gov/' + pmid + '/', 'PMID ' + pmid));
+        li.appendChild(document.createTextNode(' '));
+      }
+      ul.appendChild(li);
+    }
+    p.appendChild(ul);
+  }
   secao(p, 'Links externos');
   const ul = el('ul');
   const nomes = { clinvar: 'ClinVar', gnomad: 'gnomAD', ensembl: 'Ensembl', dbsnp: 'dbSNP' };

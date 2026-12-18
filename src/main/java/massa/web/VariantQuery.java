@@ -334,6 +334,24 @@ public final class VariantQuery {
                 }
             }
         }
+        ArrayNode lit = out.putArray("literature");
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT claim, pmids, verified, status FROM llm_literature WHERE run_id = ? AND vkey = ? ORDER BY claim")) {
+            ps.setString(1, runId);
+            ps.setString(2, vkey);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ObjectNode c = lit.addObject();
+                    c.put("claim", rs.getString(1));
+                    ArrayNode pm = c.putArray("pmids");
+                    for (String p : rs.getString(2).split(",")) {
+                        if (p.matches("\\d{1,9}")) pm.add(p);
+                    }
+                    c.put("verified", rs.getBoolean(3));
+                    c.put("status", rs.getString(4));
+                }
+            }
+        }
         out.set("links", links(out, alleleId, build));
         return Optional.of(out);
     }

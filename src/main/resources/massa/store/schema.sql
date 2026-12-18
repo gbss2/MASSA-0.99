@@ -83,3 +83,7 @@ CREATE TABLE IF NOT EXISTS llm_audit (
   response_text VARCHAR, input_tokens INTEGER, output_tokens INTEGER, millis BIGINT, accepted BOOLEAN NOT NULL,
   reject_reason VARCHAR
 );
+CREATE TABLE IF NOT EXISTS llm_literature (
+  run_id VARCHAR NOT NULL, vkey VARCHAR NOT NULL, claim VARCHAR NOT NULL, pmids VARCHAR NOT NULL,
+  verified BOOLEAN NOT NULL, status VARCHAR NOT NULL
+);

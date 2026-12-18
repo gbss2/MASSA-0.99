@@ -65,6 +65,11 @@ public final class DataCatalog {
                     "https://storage.googleapis.com/public-download-files/hgnc/json/json/hgnc_complete_set.json"),
                     null, "CC0 (HGNC)"));
         }
+        for (GenomeBuild b : GenomeBuild.values()) { // ontologia e anotacoes por gene: nao dependem do build
+            all.add(new Entry("hpo", b, List.of("https://purl.obolibrary.org/obo/hp.obo",
+                    "https://github.com/obophenotype/human-phenotype-ontology/releases/latest/download/genes_to_phenotype.txt"),
+                    null, "HPO: uso livre com atribuicao (https://hpo.jax.org/license; conferir)"));
+        }
         for (GenomeBuild b : GenomeBuild.values()) { // associacoes por rsID: nao depende do build
             all.add(new Entry("gwas", b, List.of("https://www.ebi.ac.uk/gwas/api/search/downloads/alternative"),
                     null, "EBI terms of use (https://www.ebi.ac.uk/gwas/docs/file-downloads)"));

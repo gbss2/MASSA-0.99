@@ -20,11 +20,13 @@ public final class DataCommand {
         @Parameters(index = "0", description = "nome da base") String name;
         @Option(names = "--assembly", defaultValue = "GRCh38") String assembly;
         @Option(names = "--dir", defaultValue = "massa-data") Path dir;
+        @Option(names = "--accept-license", split = ",", description = "licencas aceitas (ex.: cadd-noncommercial)")
+        java.util.Set<String> accepted = new java.util.HashSet<>();
 
         @Override public Integer call() throws Exception {
             Path p;
             try {
-                p = new DataManager(dir).download(name, GenomeBuild.parse(assembly));
+                p = new DataManager(dir).download(name, GenomeBuild.parse(assembly), accepted);
             } catch (DataManager.ManualDownloadException e) {
                 System.out.println(e.getMessage());
                 return 3;

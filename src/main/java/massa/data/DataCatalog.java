@@ -54,6 +54,12 @@ public final class DataCatalog {
                             + "coordenada do " + b.label() + ", ordene, comprima com bgzip e indexe com "
                             + "'tabix -s1 -b2 -e2 -S1'. Copie " + f + " e " + f + ".tbi para <dir>/revel/" + b.label() + "/."));
         }
+        for (GenomeBuild b : GenomeBuild.values()) {
+            all.add(Entry.manual("cadd", b, "CADD: nao comercial",
+                    "Baixe whole_genome_SNVs.tsv.gz e whole_genome_SNVs.tsv.gz.tbi (CADD v1.7, " + b.label()
+                            + ") de https://cadd.gs.washington.edu/download para <dir>/cadd/" + b.label()
+                            + "/. Livre apenas para uso nao comercial. 81 GB."));
+        }
         all.add(new Entry("alphamissense", GenomeBuild.GRCH38,
                 List.of("https://zenodo.org/records/10813168/files/AlphaMissense_hg38.tsv.gz"), null, "CC BY 4.0"));
         return new DataCatalog(all);
@@ -62,6 +68,13 @@ public final class DataCatalog {
     /** Bases TSV que precisam de indice tabix depois do download (colunas 1-based). */
     private static final java.util.Map<String, TabixIndexer.Spec> TABIX = java.util.Map.of(
             "alphamissense", new TabixIndexer.Spec(1, 2, '#', 0));
+
+    /** Bases cuja licenca o usuario precisa aceitar explicitamente com --accept-license. */
+    private static final java.util.Map<String, String> LICENSE_GATES = java.util.Map.of("cadd", "cadd-noncommercial");
+
+    public static Optional<String> licenseGate(String name) {
+        return Optional.ofNullable(LICENSE_GATES.get(name));
+    }
 
     public static Optional<TabixIndexer.Spec> tabix(String name) {
         return Optional.ofNullable(TABIX.get(name));

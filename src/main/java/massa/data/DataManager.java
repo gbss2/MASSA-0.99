@@ -47,6 +47,18 @@ public final class DataManager {
 
     /** Baixa todos os arquivos da entrada; confere MD5 do arquivo principal quando houver. */
     public Path download(String name, GenomeBuild b) throws IOException, InterruptedException {
+        return download(name, b, java.util.Set.of());
+    }
+
+    /** acceptedLicenses: valores de --accept-license; bases com licenca restrita exigem o seu. */
+    public Path download(String name, GenomeBuild b, java.util.Set<String> acceptedLicenses)
+            throws IOException, InterruptedException {
+        var gate = DataCatalog.licenseGate(name);
+        if (gate.isPresent() && !acceptedLicenses.contains(gate.get())) {
+            throw new ManualDownloadException("A base '" + name + "' tem licenca restrita ("
+                    + catalog.find(name, b).map(DataCatalog.Entry::license).orElse("?")
+                    + "). Para continuar, confirme com --accept-license " + gate.get() + ".");
+        }
         DataCatalog.Entry e = catalog.find(name, b)
                 .orElseThrow(() -> new IllegalArgumentException("Base desconhecida: " + name + " (" + b.label() + ")"));
         if (e.manual()) throw new ManualDownloadException(e.helpOrNull().replace("<dir>", dataDir.toString()));

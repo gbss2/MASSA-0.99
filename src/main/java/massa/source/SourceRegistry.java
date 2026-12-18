@@ -12,6 +12,7 @@ import massa.data.DataManager;
 import massa.source.api.MyVariantSource;
 import massa.source.api.VepRestSource;
 import massa.source.file.AlphaMissenseSource;
+import massa.source.file.CaddSource;
 import massa.source.file.ClinvarSource;
 import massa.source.file.GnomadSource;
 import massa.source.file.RevelSource;
@@ -49,6 +50,8 @@ public final class SourceRegistry {
                         c -> new AlphaMissenseSource(c.data().resolve("alphamissense", c.build()), c.build()))
                 .register("revel", AccessMode.FILE, c -> new RevelSource(c.data().dir("revel", c.build())
                         .resolve("revel_" + c.build().label().toLowerCase(java.util.Locale.ROOT) + ".tsv.gz"), c.build()))
+                .register("cadd", AccessMode.FILE, c -> new CaddSource(c.data().dir("cadd", c.build())
+                        .resolve(CaddSource.FILE), c.build()))
                 .register("vep", AccessMode.API, c -> new VepRestSource(c.http(), c.build()))
                 .register("myvariant", AccessMode.API, c -> new MyVariantSource(c.http(), c.build()));
     }

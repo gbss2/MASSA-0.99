@@ -100,9 +100,12 @@ MASSA guarda e envia está em [docs/privacidade.md](docs/privacidade.md).
 
 ## Como citar
 
-Ainda não há registro formal de citação desta versão. Até lá, cite o repositório
-(`github.com/gbss2/MASSA-0.99`), a versão e a data da execução, e as bases usadas, que aparecem no
-cabeçalho de cada saída.
+Os metadados de citação estão em [CITATION.cff](CITATION.cff) (a lista de autores ainda será
+preenchida pelo responsável). Cite também a versão, a data da execução e as bases usadas, que
+aparecem no cabeçalho de cada saída.
+
+As decisões de arquitetura estão em [docs/adr](docs/adr), o histórico de mudanças em
+[CHANGELOG.md](CHANGELOG.md) e o roteiro da versão 1.0 em [docs/roadmap.md](docs/roadmap.md).
 
 ## Licença
 

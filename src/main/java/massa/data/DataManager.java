@@ -100,7 +100,9 @@ public final class DataManager {
         Path dir = dataDir.resolve(name).resolve(b.label());
         Path main = catalog.find(name, b).filter(e -> !e.manual()).map(e -> dir.resolve(fileName(URI.create(e.urls().get(0))))).orElse(null);
         if (main == null || !Files.isRegularFile(main)) {
-            throw new IllegalStateException("Base '" + name + "' nao instalada. Execute: massa data download " + name);
+            // NotInstalledException faz o CLI sair com codigo 3 (antes: 1 com rastreio, visto em 'massa bench')
+            throw new massa.source.SourceRegistry.NotInstalledException(
+                    "Base '" + name + "' nao instalada. Execute: massa data download " + name, null);
         }
         return main;
     }

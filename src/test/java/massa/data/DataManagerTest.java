@@ -46,7 +46,7 @@ class DataManagerTest {
         wm.stubFor(get("/clinvar.vcf.gz.md5").willReturn(aResponse().withBody(md5 + "  clinvar.vcf.gz\n")));
         DataManager m = manager();
         assertThatThrownBy(() -> m.resolve("clinvar", GenomeBuild.GRCH38))
-                .isInstanceOf(IllegalStateException.class).hasMessageContaining("massa data download clinvar");
+                .isInstanceOf(massa.source.SourceRegistry.NotInstalledException.class).hasMessageContaining("massa data download clinvar");
         Path main = m.download("clinvar", GenomeBuild.GRCH38);
         assertThat(main).hasBinaryContent(body);
         assertThat(main.resolveSibling("clinvar.vcf.gz.tbi")).exists();

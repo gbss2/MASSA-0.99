@@ -74,6 +74,12 @@ public final class DataCatalog {
                     "Cadastre-se em https://omim.org/downloads, baixe genemap2.txt com seu token pessoal e copie para "
                             + "<dir>/omim/genemap2.txt. O MASSA nao baixa nem redistribui dados do OMIM."));
         }
+        for (GenomeBuild b : GenomeBuild.values()) {
+            all.add(Entry.manual("clingen", b, "ClinGen CC0 (conferir)",
+                    "Baixe os CSVs de validade gene-doenca e de sensibilidade a dosagem em "
+                            + "https://search.clinicalgenome.org/kb/downloads e salve como <dir>/clingen/gene_validity.csv "
+                            + "e <dir>/clingen/dosage.csv."));
+        }
         all.add(new Entry("alphamissense", GenomeBuild.GRCH38,
                 List.of("https://zenodo.org/records/10813168/files/AlphaMissense_hg38.tsv.gz"), null, "CC BY 4.0"));
         return new DataCatalog(all);

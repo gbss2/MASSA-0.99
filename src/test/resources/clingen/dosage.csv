@@ -1,0 +1,6 @@
+"CLINGEN DOSAGE SENSITIVITY CURATIONS"
+"FILE CREATED: 2026-11-30"
+"++++++++++","++++++++++","++++++++++","++++++++++"
+"GENE SYMBOL","HGNC ID","HAPLOINSUFFICIENCY","TRIPLOSENSITIVITY","ONLINE REPORT","DATE"
+"GENEA","HGNC:900001","Sufficient Evidence for Haploinsufficiency","No Evidence for Triplosensitivity","https://example.invalid/d1","2024-01-01"
+"GENEC","HGNC:900003","Gene Associated with Autosomal Recessive Phenotype","No Evidence for Triplosensitivity","https://example.invalid/d3","2024-01-01"

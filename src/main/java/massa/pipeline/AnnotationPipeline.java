@@ -108,7 +108,13 @@ public final class AnnotationPipeline {
     private void annotateBatch(ExecutorService pool, String runId, List<VariantKey> keys, Map<String, Long> errors)
             throws Exception {
         List<Pending> pending = new ArrayList<>();
+        List<DerivedSource> derived = new ArrayList<>();
+        Map<VariantKey, Map<String, AnnotationValue>> upstream = new LinkedHashMap<>();
         for (AnnotationSource s : sources) {
+            if (s instanceof DerivedSource d) {
+                derived.add(d);
+                continue;
+            }
             if (!s.supportedBuilds().contains(cfg.build())) {
                 store.insertAnnotations(runId, s.info().name(), fill(keys, s.fields(), AnnotationValue.notQueried()));
                 continue;
@@ -136,6 +142,22 @@ public final class AnnotationPipeline {
                 result = error(p, c.getClass().getSimpleName() + ": " + c.getMessage(), errors);
             }
             store.insertAnnotations(runId, name, result);
+            if (!derived.isEmpty()) {
+                result.forEach((k, row) -> upstream.computeIfAbsent(k, x -> new LinkedHashMap<>()).putAll(row));
+            }
+        }
+        for (DerivedSource d : derived) { // depois das primarias, com o que elas devolveram neste lote
+            Map<VariantKey, Map<String, AnnotationValue>> result;
+            Pending p = new Pending(d, keys, null);
+            try {
+                result = d.derive(keys, upstream);
+                String missing = incomplete(result, keys, d.fields());
+                if (missing != null) result = error(p, "resultado incompleto: " + missing, errors);
+            } catch (Exception e) {
+                result = error(p, e.getClass().getSimpleName() + ": " + e.getMessage(), errors);
+            }
+            store.insertAnnotations(runId, d.info().name(), result);
+            result.forEach((k, row) -> upstream.computeIfAbsent(k, x -> new LinkedHashMap<>()).putAll(row));
         }
     }
 

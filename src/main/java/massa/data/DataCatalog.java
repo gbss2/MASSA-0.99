@@ -60,6 +60,11 @@ public final class DataCatalog {
                             + ") de https://cadd.gs.washington.edu/download para <dir>/cadd/" + b.label()
                             + "/. Livre apenas para uso nao comercial. 81 GB."));
         }
+        for (GenomeBuild b : GenomeBuild.values()) { // a tabela de genes nao depende do build
+            all.add(new Entry("hgnc", b, List.of(
+                    "https://storage.googleapis.com/public-download-files/hgnc/json/json/hgnc_complete_set.json"),
+                    null, "CC0 (HGNC)"));
+        }
         all.add(new Entry("alphamissense", GenomeBuild.GRCH38,
                 List.of("https://zenodo.org/records/10813168/files/AlphaMissense_hg38.tsv.gz"), null, "CC BY 4.0"));
         return new DataCatalog(all);

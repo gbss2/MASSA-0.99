@@ -52,6 +52,7 @@ public final class SourceRegistry {
                         .resolve("revel_" + c.build().label().toLowerCase(java.util.Locale.ROOT) + ".tsv.gz"), c.build()))
                 .register("cadd", AccessMode.FILE, c -> new CaddSource(c.data().dir("cadd", c.build())
                         .resolve(CaddSource.FILE), c.build()))
+                .register("hgnc", AccessMode.FILE, c -> massa.gene.HgncSource.open(c.data().resolve("hgnc", c.build())))
                 .register("vep", AccessMode.API, c -> new VepRestSource(c.http(), c.build()))
                 .register("myvariant", AccessMode.API, c -> new MyVariantSource(c.http(), c.build()));
     }

@@ -1,0 +1,79 @@
+package massa.source;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import massa.core.GenomeBuild;
+import massa.core.VariantNormalizer;
+import massa.data.DataManager;
+import massa.source.api.VepRestSource;
+import massa.source.file.ClinvarSource;
+import massa.store.AnnotationCache;
+
+/** Fontes disponiveis pelo nome usado em --sources. Fontes API exigem --allow-online e passam pelo cache. */
+public final class SourceRegistry {
+    /** O que uma fabrica de fonte pode usar. cacheOrNull = sem cache (testes, bench). */
+    public record Context(Path dataDir, GenomeBuild build, VariantNormalizer normalizer, HttpFetcher http,
+                          AnnotationCache cacheOrNull, boolean allowOnline) {
+        public DataManager data() { return new DataManager(dataDir); }
+    }
+
+    @FunctionalInterface
+    public interface Factory {
+        AnnotationSource create(Context ctx) throws Exception;
+    }
+
+    private record Entry(AccessMode mode, Factory factory) {}
+
+    private final Map<String, Entry> entries = new LinkedHashMap<>();
+
+    public SourceRegistry register(String name, AccessMode mode, Factory f) {
+        entries.put(name, new Entry(mode, f));
+        return this;
+    }
+
+    public static SourceRegistry defaults() {
+        return new SourceRegistry()
+                .register("clinvar", AccessMode.FILE,
+                        c -> new ClinvarSource(c.data().resolve("clinvar", c.build()), c.build(), c.normalizer()))
+                .register("vep", AccessMode.API, c -> new VepRestSource(c.http(), c.build()));
+    }
+
+    public Set<String> names() { return entries.keySet(); }
+
+    public List<AnnotationSource> create(List<String> names, Context ctx) {
+        for (String raw : names) {
+            Entry e = entries.get(raw.trim());
+            if (e == null) throw new IllegalArgumentException("fonte desconhecida: " + raw + " (disponiveis: " + names() + ")");
+            if (e.mode() == AccessMode.API && !ctx.allowOnline()) {
+                throw new IllegalArgumentException("A fonte '" + raw.trim()
+                        + "' envia variantes a um servico externo. Use --allow-online.");
+            }
+        }
+        List<AnnotationSource> out = new ArrayList<>();
+        try {
+            for (String raw : names) {
+                Entry e = entries.get(raw.trim());
+                AnnotationSource s;
+                try {
+                    s = e.factory().create(ctx);
+                } catch (RuntimeException ex) {
+                    throw ex;
+                } catch (Exception ex) {
+                    throw new IllegalStateException("fonte '" + raw.trim() + "' nao abriu: " + ex.getMessage(), ex);
+                }
+                if (e.mode() == AccessMode.API && ctx.cacheOrNull() != null) {
+                    s = new CachingSource(s, ctx.cacheOrNull(), CachingSource.API_TTL);
+                }
+                out.add(s);
+            }
+            return out;
+        } catch (RuntimeException ex) {
+            out.forEach(AnnotationSource::close);
+            throw ex;
+        }
+    }
+}

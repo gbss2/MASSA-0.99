@@ -55,6 +55,7 @@ public final class HttpGateway implements HttpFetcher {
                 "api.ncbi.nlm.nih.gov", new HostPolicy(1, 4, t),
                 "eutils.ncbi.nlm.nih.gov", new HostPolicy(3, 4, t), // 10 se MASSA_NCBI_API_KEY existir
                 "rest.ensembl.org", new HostPolicy(10, 4, Duration.ofSeconds(120)),
+                "grch37.rest.ensembl.org", new HostPolicy(10, 4, Duration.ofSeconds(120)),
                 "myvariant.info", new HostPolicy(1, 4, Duration.ofSeconds(60)),
                 "rest.genenames.org", new HostPolicy(5, 4, t),
                 "api.clinpgx.org", new HostPolicy(2, 4, t),
@@ -67,11 +68,13 @@ public final class HttpGateway implements HttpFetcher {
         return send(uri, HttpRequest.newBuilder(uri).GET());
     }
 
+    @Override
     public String postJson(URI uri, String body) throws IOException, InterruptedException {
         return send(uri, HttpRequest.newBuilder(uri).header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body)));
     }
 
+    @Override
     public String postForm(URI uri, String body) throws IOException, InterruptedException {
         return send(uri, HttpRequest.newBuilder(uri).header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(body)));

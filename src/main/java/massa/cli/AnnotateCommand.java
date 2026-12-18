@@ -12,7 +12,6 @@ import java.util.concurrent.Callable;
 import massa.core.FastaReference;
 import massa.core.GenomeBuild;
 import massa.core.VariantNormalizer;
-import massa.data.DataManager;
 import massa.io.BedRegions;
 import massa.io.InputStats;
 import massa.io.RegionFilterInput;
@@ -30,8 +29,9 @@ import massa.pipeline.VariantInput;
 import massa.source.AnnotationSource;
 import massa.source.HostPolicy;
 import massa.source.HttpGateway;
+import massa.source.SourceRegistry;
 import massa.source.dbsnp.RsResolver;
-import massa.source.file.ClinvarSource;
+import massa.store.AnnotationCache;
 import massa.store.MassaStore;
 import massa.store.RunManifest;
 import massa.store.RunRecord;
@@ -53,24 +53,13 @@ public final class AnnotateCommand implements Callable<Integer> {
     @Option(names = "--sources", split = ",", description = "fontes, ex.: clinvar") List<String> sources = new ArrayList<>();
     @Option(names = "--db", description = "arquivo DuckDB (padrao: <out>/massa.duckdb)") Path db;
     @Option(names = "--data-dir", defaultValue = "massa-data", description = "bases baixadas por 'massa data'") Path dataDir;
+    @Option(names = "--allow-online", description = "permite fontes que enviam variantes a servicos externos (ex.: vep)") boolean allowOnline;
     @Option(names = "--fasta", description = "FASTA indexada (.fai) do build; necessaria para indels") Path fasta;
 
-    /** Abre as fontes pedidas pelo nome; base local ausente gera a mensagem de 'massa data download'. */
+    /** Abre fontes de arquivo pelo nome (sem rede e sem cache); usado pelo bench. */
     static List<AnnotationSource> openSources(List<String> names, Path dataDir, GenomeBuild build, VariantNormalizer n) {
-        DataManager data = new DataManager(dataDir);
-        List<AnnotationSource> out = new ArrayList<>();
-        try {
-            for (String s : names) {
-                switch (s.trim()) {
-                    case "clinvar" -> out.add(new ClinvarSource(data.resolve("clinvar", build), build, n));
-                    default -> throw new IllegalArgumentException("fonte desconhecida: " + s);
-                }
-            }
-            return out;
-        } catch (RuntimeException e) {
-            out.forEach(AnnotationSource::close);
-            throw e;
-        }
+        return SourceRegistry.defaults().create(names,
+                new SourceRegistry.Context(dataDir, build, n, null, null, false));
     }
 
     @Override
@@ -89,6 +78,8 @@ public final class AnnotateCommand implements Callable<Integer> {
         VariantNormalizer n = new VariantNormalizer(ref);
         List<AnnotationSource> srcs = new ArrayList<>();
         VariantInput input = null;
+        HttpGateway http = new HttpGateway(HttpGateway.defaults(), new HostPolicy(1, 4, Duration.ofSeconds(30)));
+        MassaStore store = MassaStore.open(dbFile);
         try {
             Path inputPath;
             GenomeBuild build;
@@ -97,7 +88,6 @@ public final class AnnotateCommand implements Callable<Integer> {
             TsvInput tsvInput = null;
             if (rs != null) {
                 build = declared != null ? declared : GenomeBuild.GRCH38;
-                HttpGateway http = new HttpGateway(HttpGateway.defaults(), new HostPolicy(1, 4, Duration.ofSeconds(30)));
                 rsInput = new RsVariantInput(rs, new RsResolver(http, n), build);
                 input = rsInput;
                 inputPath = rs;
@@ -117,7 +107,8 @@ public final class AnnotateCommand implements Callable<Integer> {
                 bedFilter = new RegionFilterInput(input, BedRegions.read(bed));
                 input = bedFilter;
             }
-            srcs.addAll(openSources(sources, dataDir, build, n));
+            srcs.addAll(SourceRegistry.defaults().create(sources,
+                    new SourceRegistry.Context(dataDir, build, n, http, new AnnotationCache(store), allowOnline)));
             Map<String, Object> cfg = new LinkedHashMap<>();
             cfg.put("assembly", build.label());
             cfg.put("sources", sources);
@@ -125,7 +116,7 @@ public final class AnnotateCommand implements Callable<Integer> {
             if (bed != null) cfg.put("bed", bed.toString());
             RunRecord rec = new RunRecord(Main.version(), build, inputPath.toString(), RunManifest.sha256(inputPath),
                     new ObjectMapper().writeValueAsString(cfg));
-            try (MassaStore store = MassaStore.open(dbFile)) {
+            {
                 String runId = new AnnotationPipeline(store, srcs, PipelineConfig.defaults(build),
                         (done, err) -> System.err.println("variantes anotadas: " + done + " erros por fonte: " + err))
                         .run(input, rec);
@@ -144,6 +135,7 @@ public final class AnnotateCommand implements Callable<Integer> {
             for (AnnotationSource s : srcs) s.close();
             if (input != null) input.close();
             if (ref != null) ref.close();
+            store.close();
         }
     }
 

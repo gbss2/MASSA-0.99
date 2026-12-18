@@ -1,0 +1,13 @@
+[
+ {"input":"19 44908684 . T C . . .","id":"19_44908684_T/C","seq_region_name":"19","start":44908684,"end":44908684,"strand":1,"allele_string":"T/C","assembly_name":"GRCh38","most_severe_consequence":"missense_variant",
+  "transcript_consequences":[
+   {"gene_symbol":"APOE","gene_id":"ENSG00000130203","transcript_id":"ENST00000446996","biotype":"protein_coding","consequence_terms":["missense_variant"],"impact":"MODERATE","hgvsc":"ENST00000446996.5:c.388T>C","hgvsp":"ENSP00000413653.2:p.Cys130Arg","protein_start":130,"protein_end":130,"amino_acids":"C/R","codons":"Tgc/Cgc","exon":"3/4","strand":1,"variant_allele":"C"},
+   {"gene_symbol":"APOE","gene_id":"ENSG00000130203","transcript_id":"ENST00000252486","biotype":"protein_coding","consequence_terms":["missense_variant"],"impact":"MODERATE","hgvsc":"ENST00000252486.9:c.388T>C","hgvsp":"ENSP00000252486.4:p.Cys130Arg","protein_start":130,"protein_end":130,"amino_acids":"C/R","codons":"Tgc/Cgc","exon":"4/4","canonical":1,"mane_select":"NM_000041.4","strand":1,"variant_allele":"C"}]},
+ {"input":"1 230817770 . G A . . .","id":"1_230817770_G/A","seq_region_name":"1","start":230817770,"end":230817770,"strand":1,"allele_string":"G/A","assembly_name":"GRCh38","most_severe_consequence":"intron_variant",
+  "transcript_consequences":[
+   {"gene_symbol":"GENEX","gene_id":"ENSG00000000001","transcript_id":"ENST00000000001","biotype":"protein_coding","consequence_terms":["intron_variant"],"impact":"MODIFIER","hgvsc":"ENST00000000001.1:c.100+20G>A","canonical":1,"intron":"1/4","strand":-1,"variant_allele":"A"},
+   {"gene_symbol":"GENEX","gene_id":"ENSG00000000001","transcript_id":"ENST00000000002","biotype":"retained_intron","consequence_terms":["non_coding_transcript_variant"],"impact":"MODIFIER","strand":-1,"variant_allele":"A"}]},
+ {"input":"7 117559590 . ATCT A . . .","id":"7_117559590_ATCT/A","seq_region_name":"7","start":117559591,"end":117559593,"strand":1,"allele_string":"TCT/-","assembly_name":"GRCh38","most_severe_consequence":"inframe_deletion",
+  "transcript_consequences":[
+   {"gene_symbol":"CFTR","gene_id":"ENSG00000001626","transcript_id":"ENST00000003084","biotype":"protein_coding","consequence_terms":["inframe_deletion"],"impact":"MODERATE","hgvsc":"ENST00000003084.11:c.1521_1523del","hgvsp":"ENSP00000003084.6:p.Phe508del","protein_start":507,"protein_end":508,"amino_acids":"IF/I","codons":"atCTTt/att","exon":"11/27","canonical":1,"mane_select":"NM_000492.4","strand":1,"variant_allele":"-"}]}
+]

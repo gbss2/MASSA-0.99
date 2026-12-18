@@ -46,7 +46,17 @@ public final class DataCatalog {
                             + "https://gnomad.broadinstitute.org/downloads para <dir>/gnomad/" + b.label()
                             + "/. Tamanho: centenas de GB."));
         }
+        all.add(new Entry("alphamissense", GenomeBuild.GRCH38,
+                List.of("https://zenodo.org/records/10813168/files/AlphaMissense_hg38.tsv.gz"), null, "CC BY 4.0"));
         return new DataCatalog(all);
+    }
+
+    /** Bases TSV que precisam de indice tabix depois do download (colunas 1-based). */
+    private static final java.util.Map<String, TabixIndexer.Spec> TABIX = java.util.Map.of(
+            "alphamissense", new TabixIndexer.Spec(1, 2, '#', 0));
+
+    public static Optional<TabixIndexer.Spec> tabix(String name) {
+        return Optional.ofNullable(TABIX.get(name));
     }
 
     private static Entry clinvar(String dir, GenomeBuild b) {

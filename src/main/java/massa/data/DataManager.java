@@ -73,6 +73,12 @@ public final class DataManager {
             bytes += Files.size(target);
         }
         Path main = dir.resolve(files.get(0));
+        var spec = DataCatalog.tabix(name);
+        if (spec.isPresent()) {
+            Path tbi = TabixIndexer.ensureIndexed(main, spec.get());
+            files.add(tbi.getFileName().toString());
+            bytes = Files.size(main) + Files.size(tbi);
+        }
         writeManifest(e, files, bytes, digest(main, "SHA-256"));
         return main;
     }

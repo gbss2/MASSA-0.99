@@ -65,6 +65,10 @@ public final class DataCatalog {
                     "https://storage.googleapis.com/public-download-files/hgnc/json/json/hgnc_complete_set.json"),
                     null, "CC0 (HGNC)"));
         }
+        for (GenomeBuild b : GenomeBuild.values()) { // associacoes por rsID: nao depende do build
+            all.add(new Entry("gwas", b, List.of("https://www.ebi.ac.uk/gwas/api/search/downloads/alternative"),
+                    null, "EBI terms of use (https://www.ebi.ac.uk/gwas/docs/file-downloads)"));
+        }
         all.add(new Entry("alphamissense", GenomeBuild.GRCH38,
                 List.of("https://zenodo.org/records/10813168/files/AlphaMissense_hg38.tsv.gz"), null, "CC BY 4.0"));
         return new DataCatalog(all);

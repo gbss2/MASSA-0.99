@@ -15,6 +15,7 @@ import massa.source.file.AlphaMissenseSource;
 import massa.source.file.CaddSource;
 import massa.source.file.ClinvarSource;
 import massa.source.file.GnomadSource;
+import massa.source.file.GwasCatalogSource;
 import massa.source.file.RevelSource;
 import massa.store.AnnotationCache;
 
@@ -53,6 +54,7 @@ public final class SourceRegistry {
                 .register("cadd", AccessMode.FILE, c -> new CaddSource(c.data().dir("cadd", c.build())
                         .resolve(CaddSource.FILE), c.build()))
                 .register("hgnc", AccessMode.FILE, c -> massa.gene.HgncSource.open(c.data().resolve("hgnc", c.build())))
+                .register("gwas", AccessMode.FILE, c -> new GwasCatalogSource(c.data().resolve("gwas", c.build())))
                 .register("vep", AccessMode.API, c -> new VepRestSource(c.http(), c.build()))
                 .register("myvariant", AccessMode.API, c -> new MyVariantSource(c.http(), c.build()));
     }

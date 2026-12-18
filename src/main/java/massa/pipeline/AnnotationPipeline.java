@@ -59,7 +59,9 @@ public final class AnnotationPipeline {
                 if (batch == END) break;
                 store.insertVariants(runId, batch);
                 List<VariantKey> keys = new ArrayList<>(new LinkedHashSet<>(batch.stream().map(VariantRow::key).toList()));
-                annotateBatch(pool, runId, keys, errors);
+                Map<VariantKey, String> inputIds = new LinkedHashMap<>();
+                for (VariantRow r : batch) if (r.inputId() != null) inputIds.putIfAbsent(r.key(), r.inputId());
+                annotateBatch(pool, runId, keys, inputIds, errors);
                 done += batch.size();
                 listener.onBatch(done, Map.copyOf(errors));
             }
@@ -105,11 +107,16 @@ public final class AnnotationPipeline {
 
     private record Pending(AnnotationSource source, List<VariantKey> keys, Future<Map<VariantKey, Map<String, AnnotationValue>>> future) {}
 
-    private void annotateBatch(ExecutorService pool, String runId, List<VariantKey> keys, Map<String, Long> errors)
-            throws Exception {
+    /** Pseudo-campo visto pelas fontes derivadas: o id da entrada (ex.: rsID da linha do VCF). Nao e gravado. */
+    public static final String INPUT_ID = "input.id";
+
+    private void annotateBatch(ExecutorService pool, String runId, List<VariantKey> keys, Map<VariantKey, String> inputIds,
+                               Map<String, Long> errors) throws Exception {
         List<Pending> pending = new ArrayList<>();
         List<DerivedSource> derived = new ArrayList<>();
         Map<VariantKey, Map<String, AnnotationValue>> upstream = new LinkedHashMap<>();
+        inputIds.forEach((k, id) -> upstream.computeIfAbsent(k, x -> new LinkedHashMap<>())
+                .put(INPUT_ID, AnnotationValue.present(id)));
         for (AnnotationSource s : sources) {
             if (s instanceof DerivedSource d) {
                 derived.add(d);

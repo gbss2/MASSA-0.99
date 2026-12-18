@@ -92,6 +92,21 @@ class ClinvarSourceTest {
     }
 
     @Test
+    void snvsNaMesmaPosicao() throws Exception {
+        Path fa = Path.of(ClinvarSourceTest.class.getResource("/ref/mini.fa").toURI());
+        try (FastaReference ref = new FastaReference(fa);
+             ClinvarSource src = new ClinvarSource(vcf, GenomeBuild.GRCH38, new VariantNormalizer(ref))) {
+            assertThat(src.snvsAt(VariantKey.parse("GRCh38:1:13:G:C")))
+                    .extracting(massa.prioritize.acmg.ClinvarLookup.Neighbor::alt).containsExactly("A", "T");
+            assertThat(src.snvsAt(VariantKey.parse("GRCh38:1:2:G:C"))).singleElement().satisfies(n -> {
+                assertThat(n.pathogenic()).isTrue();
+                assertThat(n.stars()).isEqualTo(2);
+            });
+            assertThat(src.snvsAt(VariantKey.parse("GRCh38:1:9:A:G"))).isEmpty(); // so a delecao comeca ali
+        }
+    }
+
+    @Test
     void estrelas() {
         assertThat(ClinvarSource.stars("practice_guideline")).isEqualTo(4);
         assertThat(ClinvarSource.stars("criteria_provided,_conflicting_classifications")).isEqualTo(1);

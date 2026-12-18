@@ -16,7 +16,7 @@ import massa.source.AccessMode;
 import massa.source.SourceInfo;
 
 /** ClinVar a partir do VCF oficial do NCBI (bgzip + tabix). */
-public final class ClinvarSource extends TabixVcfSource {
+public final class ClinvarSource extends TabixVcfSource implements massa.prioritize.acmg.ClinvarLookup {
     public static final List<String> FIELDS = List.of(
             "clinvar.clnsig", "clinvar.revstat", "clinvar.stars",
             "clinvar.condition", "clinvar.allele_id", "clinvar.gene");
@@ -60,6 +60,27 @@ public final class ClinvarSource extends TabixVcfSource {
             case "criteria_provided,_single_submitter", "criteria_provided,_conflicting_classifications" -> 1;
             default -> 0;
         };
+    }
+
+    /** SNVs do ClinVar na mesma posicao da chave (contig e coordenada como estao no arquivo). */
+    @Override
+    public List<Neighbor> snvsAt(massa.core.VariantKey k) {
+        List<Neighbor> out = new java.util.ArrayList<>();
+        if (k.build() != build) return out;
+        try (htsjdk.samtools.util.CloseableIterator<VariantContext> it = reader.query(fileContig(k.contig()), k.pos(), k.pos())) {
+            while (it.hasNext()) {
+                VariantContext vc = it.next();
+                if (vc.getStart() != k.pos() || vc.getReference().length() != 1) continue;
+                String sig = info(vc, "CLNSIG").render();
+                AnnotationValue rev = info(vc, "CLNREVSTAT");
+                int stars = rev.status() == AnnotationValue.Status.PRESENT ? stars(rev.value()) : 0;
+                for (htsjdk.variant.variantcontext.Allele a : vc.getAlternateAlleles()) {
+                    if (a.isSymbolic() || a.length() != 1 || a.getDisplayString().equals("*")) continue;
+                    out.add(new Neighbor(vc.getReference().getBaseString(), a.getBaseString(), sig, stars));
+                }
+            }
+        }
+        return out;
     }
 
     @Override

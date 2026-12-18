@@ -75,10 +75,13 @@ public final class DataCatalog {
                     null, "Reactome CC BY 4.0 (conferir)"));
             all.add(Entry.manual("go", b, "GO CC BY 4.0 (conferir)",
                     "Baixe um GMT do Gene Ontology por gene (BP, MF ou CC) com simbolos HGNC, gerado a partir das anotacoes "
-                            + "mensais de https://geneontology.org/docs/downloads/, e salve em <dir>/go/. O arquivo da "
+                            + "mensais de https://geneontology.org/docs/download-go-annotations/, e salve em <dir>/go/. O arquivo da "
                             + "Reactome vem compactado (.zip): extraia o .gmt antes de usar em 'massa enrich'."));
         }
         for (GenomeBuild b : GenomeBuild.values()) { // associacoes por rsID: nao depende do build
+            // Conferido em 18/12/2026: este endereco devolve 404. O endereco atual do catalogo
+            // (/gwas/api/search/downloads/associations/v1.0.2) redireciona para um .zip em ftp.ebi.ac.uk,
+            // host que nao pude acessar; formato e colunas do novo arquivo ainda nao conferidos.
             all.add(new Entry("gwas", b, List.of("https://www.ebi.ac.uk/gwas/api/search/downloads/alternative"),
                     null, "EBI terms of use (https://www.ebi.ac.uk/gwas/docs/file-downloads)"));
         }
@@ -90,7 +93,8 @@ public final class DataCatalog {
         for (GenomeBuild b : GenomeBuild.values()) {
             all.add(Entry.manual("clingen", b, "ClinGen CC0 (conferir)",
                     "Baixe os CSVs de validade gene-doenca e de sensibilidade a dosagem em "
-                            + "https://search.clinicalgenome.org/kb/downloads e salve como <dir>/clingen/gene_validity.csv "
+                            + "https://search.clinicalgenome.org/kb/gene-validity/download e https://search.clinicalgenome.org/kb/gene-dosage/download "
+                            + "(links da pagina https://search.clinicalgenome.org/kb/downloads) e salve como <dir>/clingen/gene_validity.csv "
                             + "e <dir>/clingen/dosage.csv."));
         }
         all.add(new Entry("alphamissense", GenomeBuild.GRCH38,

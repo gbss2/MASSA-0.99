@@ -46,6 +46,23 @@ class ClinGenSourceTest {
         assertThat(r.get(nq).values()).extracting(AnnotationValue::status).containsOnly(Status.NOT_QUERIED);
     }
 
+    /** Recorte real (18/12/2026) dos dois CSVs do ClinGen. */
+    @Test
+    void recorteReal() throws Exception {
+        ClinGenSource s = new ClinGenSource(res("real/gene_validity.csv"), res("real/dosage.csv"));
+        VariantKey a = VariantKey.parse("GRCh38:1:115700000:A:G");
+        VariantKey b = VariantKey.parse("GRCh38:3:38550000:A:G");
+        Map<VariantKey, Map<String, AnnotationValue>> r = s.derive(List.of(a, b), Map.of(
+                a, Map.of("vep.gene", AnnotationValue.present("CASQ2")),
+                b, Map.of("vep.gene", AnnotationValue.present("SCN5A"))));
+        assertThat(r.get(a).get("clingen.best_validity").value()).isEqualTo("Definitive");
+        assertThat(r.get(a).get("clingen.moi").value()).contains("AR").contains("AD");
+        assertThat(r.get(a).get("clingen.hi_score").value()).isEqualTo("30");
+        assertThat(r.get(b).get("clingen.best_validity").value()).isEqualTo("Definitive");
+        assertThat(r.get(b).get("clingen.hi_score").value()).isEqualTo("3");
+        assertThat(r.get(b).get("clingen.diseases").value()).contains("dilated cardiomyopathy 1E");
+    }
+
     @Test
     void colunaFaltando() throws Exception {
         Path bad = tmp.resolve("v.csv");

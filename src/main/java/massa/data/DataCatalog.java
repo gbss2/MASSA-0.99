@@ -6,10 +6,26 @@ import massa.core.GenomeBuild;
 
 /** Bases que o MASSA sabe baixar. O primeiro URL de cada entrada e o arquivo principal. */
 public final class DataCatalog {
-    public record Entry(String name, GenomeBuild build, List<String> urls, String checksumUrlOrNull, String license) {
+    /**
+     * helpOrNull: instrucoes para bases que o usuario baixa a mao (licenca ou tamanho); nesse caso
+     * urls fica vazia e 'massa data download' so imprime a ajuda.
+     */
+    public record Entry(String name, GenomeBuild build, List<String> urls, String checksumUrlOrNull, String license,
+                        String helpOrNull) {
         public Entry {
             urls = List.copyOf(urls);
-            if (urls.isEmpty()) throw new IllegalArgumentException("entrada sem URL: " + name);
+            if (urls.isEmpty() && helpOrNull == null) throw new IllegalArgumentException("entrada sem URL: " + name);
+        }
+
+        public Entry(String name, GenomeBuild build, List<String> urls, String checksumUrlOrNull, String license) {
+            this(name, build, urls, checksumUrlOrNull, license, null);
+        }
+
+        public boolean manual() { return urls.isEmpty(); }
+
+        /** Entrada sem URL: o usuario baixa e copia para o diretorio indicado na ajuda. */
+        public static Entry manual(String name, GenomeBuild build, String license, String help) {
+            return new Entry(name, build, List.of(), null, license, help);
         }
     }
 
@@ -21,9 +37,16 @@ public final class DataCatalog {
 
     public static DataCatalog defaults() {
         String base = "https://ftp.ncbi.nlm.nih.gov/pub/clinvar/";
-        return new DataCatalog(List.of(
-                clinvar(base + "vcf_GRCh38/", GenomeBuild.GRCH38),
-                clinvar(base + "vcf_GRCh37/", GenomeBuild.GRCH37)));
+        List<Entry> all = new java.util.ArrayList<>();
+        all.add(clinvar(base + "vcf_GRCh38/", GenomeBuild.GRCH38));
+        all.add(clinvar(base + "vcf_GRCh37/", GenomeBuild.GRCH37));
+        for (GenomeBuild b : GenomeBuild.values()) {
+            all.add(Entry.manual("gnomad", b, "gnomAD terms of use",
+                    "Baixe os VCFs de sitios do gnomAD v4.1 (exomas ou genomas), um por cromossomo, de "
+                            + "https://gnomad.broadinstitute.org/downloads para <dir>/gnomad/" + b.label()
+                            + "/. Tamanho: centenas de GB."));
+        }
+        return new DataCatalog(all);
     }
 
     private static Entry clinvar(String dir, GenomeBuild b) {

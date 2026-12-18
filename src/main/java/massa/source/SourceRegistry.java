@@ -11,6 +11,7 @@ import massa.core.VariantNormalizer;
 import massa.data.DataManager;
 import massa.source.api.VepRestSource;
 import massa.source.file.ClinvarSource;
+import massa.source.file.GnomadSource;
 import massa.store.AnnotationCache;
 
 /** Fontes disponiveis pelo nome usado em --sources. Fontes API exigem --allow-online e passam pelo cache. */
@@ -39,6 +40,8 @@ public final class SourceRegistry {
         return new SourceRegistry()
                 .register("clinvar", AccessMode.FILE,
                         c -> new ClinvarSource(c.data().resolve("clinvar", c.build()), c.build(), c.normalizer()))
+                .register("gnomad", AccessMode.FILE,
+                        c -> new GnomadSource(c.data().dir("gnomad", c.build()), c.build(), c.normalizer()))
                 .register("vep", AccessMode.API, c -> new VepRestSource(c.http(), c.build()));
     }
 

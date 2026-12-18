@@ -49,6 +49,7 @@ public final class DataManager {
     public Path download(String name, GenomeBuild b) throws IOException, InterruptedException {
         DataCatalog.Entry e = catalog.find(name, b)
                 .orElseThrow(() -> new IllegalArgumentException("Base desconhecida: " + name + " (" + b.label() + ")"));
+        if (e.manual()) throw new ManualDownloadException(e.helpOrNull().replace("<dir>", dataDir.toString()));
         Path dir = dataDir.resolve(name).resolve(b.label());
         Files.createDirectories(dir);
         List<String> files = new ArrayList<>();
@@ -79,11 +80,27 @@ public final class DataManager {
     /** Arquivo principal de uma base instalada. */
     public Path resolve(String name, GenomeBuild b) {
         Path dir = dataDir.resolve(name).resolve(b.label());
-        Path main = catalog.find(name, b).map(e -> dir.resolve(fileName(URI.create(e.urls().get(0))))).orElse(null);
+        Path main = catalog.find(name, b).filter(e -> !e.manual()).map(e -> dir.resolve(fileName(URI.create(e.urls().get(0))))).orElse(null);
         if (main == null || !Files.isRegularFile(main)) {
             throw new IllegalStateException("Base '" + name + "' nao instalada. Execute: massa data download " + name);
         }
         return main;
+    }
+
+    /** Diretorio de uma base (para as que ocupam varios arquivos, como o gnomAD). */
+    public Path dir(String name, GenomeBuild b) {
+        Path dir = dataDir.resolve(name).resolve(b.label());
+        if (!Files.isDirectory(dir)) {
+            String help = catalog.find(name, b).map(DataCatalog.Entry::helpOrNull).orElse(null);
+            throw new IllegalStateException("Base '" + name + "' nao instalada em " + dir
+                    + (help != null ? ". " + help.replace("<dir>", dataDir.toString()) : ". Execute: massa data download " + name));
+        }
+        return dir;
+    }
+
+    /** A base so pode ser obtida a mao; a mensagem e a ajuda do catalogo. */
+    public static final class ManualDownloadException extends IllegalStateException {
+        public ManualDownloadException(String help) { super(help); }
     }
 
     /** Entradas do manifest.json (vazio se ainda nao existir). */

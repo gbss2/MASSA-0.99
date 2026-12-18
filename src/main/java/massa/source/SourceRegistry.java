@@ -59,7 +59,8 @@ public final class SourceRegistry {
                 .register("clingen", AccessMode.FILE, c -> new massa.gene.ClinGenSource(
                         required(c, "clingen", "gene_validity.csv"), required(c, "clingen", "dosage.csv")))
                 .register("vep", AccessMode.API, c -> new VepRestSource(c.http(), c.build()))
-                .register("myvariant", AccessMode.API, c -> new MyVariantSource(c.http(), c.build()));
+                .register("myvariant", AccessMode.API, c -> new MyVariantSource(c.http(), c.build()))
+                .register("clinpgx", AccessMode.API, c -> new massa.pgx.ClinPgxSource(c.http()));
     }
 
     /** genemap2.txt fica em <dir>/omim/ (nao depende do build). */
@@ -114,7 +115,8 @@ public final class SourceRegistry {
                 } catch (Exception ex) {
                     throw new IllegalStateException("fonte '" + raw.trim() + "' nao abriu: " + ex.getMessage(), ex);
                 }
-                if (e.mode() == AccessMode.API && ctx.cacheOrNull() != null) {
+                // o cache e por variante; uma derivada (por gene) guarda as consultas dela em memoria
+                if (e.mode() == AccessMode.API && ctx.cacheOrNull() != null && !(s instanceof massa.pipeline.DerivedSource)) {
                     s = new CachingSource(s, ctx.cacheOrNull(), CachingSource.API_TTL);
                 }
                 out.add(s);

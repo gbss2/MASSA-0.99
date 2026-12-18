@@ -6,7 +6,7 @@
 
   <groupId>massa</groupId>
   <artifactId>massa</artifactId>
-  <version>0.99.1-SNAPSHOT</version>
+  <version>1.0.0</version>
   <packaging>jar</packaging>
   
   <properties>

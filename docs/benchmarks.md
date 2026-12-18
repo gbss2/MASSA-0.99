@@ -25,7 +25,7 @@ real (que tem indels e INFO maiores).
 
 ```
 java -cp target/test-classes:target/classes:<classpath de teste> massa.bench.FakeClinvar clinvar_fake.vcf.gz 3000000 2026
-java -Xmx2g -jar target/massa-0.99.1-SNAPSHOT.jar bench --n <N> --sources clinvar --seed 42 --clinvar clinvar_fake.vcf.gz
+java -Xmx2g -jar target/massa-1.0.0.jar bench --n <N> --sources clinvar --seed 42 --clinvar clinvar_fake.vcf.gz
 ```
 
 | n | sources | segundos | variantes_por_s | heap_max_mb | erros_por_fonte | massa_versao | os_name | processadores |

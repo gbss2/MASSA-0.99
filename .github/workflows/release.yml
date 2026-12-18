@@ -1,0 +1,23 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - run: ./mvnw -q -B verify
+      - name: soma de verificacao do JAR
+        run: |
+          cp target/massa-1.0.0.jar massa-1.0.0.jar
+          sha256sum massa-1.0.0.jar > massa-1.0.0.jar.sha256
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            massa-1.0.0.jar
+            massa-1.0.0.jar.sha256

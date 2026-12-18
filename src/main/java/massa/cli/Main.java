@@ -8,7 +8,7 @@ import picocli.CommandLine.Command;
 /** Ponto de entrada do MASSA. */
 @Command(name = "massa", mixinStandardHelpOptions = true, versionProvider = Main.Version.class,
         description = "MASSA: anotacao de variantes", subcommands = {DataCommand.class, AnnotateCommand.class, ExportCommand.class, RunsCommand.class, ServeCommand.class, BenchCommand.class,
-                ValidateCommand.class, EnrichCommand.class, ServeAgentsCommand.class})
+                ValidateCommand.class, EnrichCommand.class, ServeAgentsCommand.class, QcCommand.class})
 public final class Main implements Runnable {
 
     public static final String BANNER_SUFFIX = " - somente para pesquisa; nao validado para uso diagnostico.";

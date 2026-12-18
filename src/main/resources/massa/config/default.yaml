@@ -20,3 +20,11 @@ llm:
   api_key_env: "MASSA_LLM_API_KEY"
   max_tokens: 1024
   timeout_seconds: 300
+qc:
+  # Limiares de alerta do controle de qualidade (M7-T06). Valores usuais da area, (NV): conferir com a
+  # literatura e com o protocolo do laboratorio antes de usar como criterio.
+  titv_min: { wgs: 1.8, wes: 2.5 }          # panel: regra nao se aplica
+  het_hom: { min: 1.2, max: 2.5 }
+  max_filtered_fraction: 0.2
+  max_male_x_het_fraction: 0.1               # fora das regioes pseudoautossomicas
+  min_variants: { wgs: 3000000, wes: 15000, panel: 1 }

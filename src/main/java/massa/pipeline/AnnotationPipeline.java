@@ -21,6 +21,8 @@ import massa.source.AnnotationSource;
 import massa.store.MassaStore;
 import massa.store.RunRecord;
 import massa.store.VariantRow;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Le a entrada em streaming, agrupa em lotes, consulta as fontes em paralelo por lote e grava
@@ -28,6 +30,7 @@ import massa.store.VariantRow;
  * com o tamanho da entrada. Falha de uma fonte vira ERROR no lote e a execucao continua.
  */
 public final class AnnotationPipeline {
+    private static final Logger LOG = LoggerFactory.getLogger(AnnotationPipeline.class);
     private static final List<VariantRow> END = new ArrayList<>(0);
 
     private final MassaStore store;
@@ -169,6 +172,8 @@ public final class AnnotationPipeline {
     }
 
     private static Map<VariantKey, Map<String, AnnotationValue>> error(Pending p, String msg, Map<String, Long> errors) {
+        // o banco so guarda o estado ERROR, sem a mensagem; sem este aviso a causa da falha se perde
+        LOG.warn("fonte {} falhou em {} variante(s): {}", p.source().info().name(), p.keys().size(), msg);
         errors.merge(p.source().info().name(), (long) p.keys().size(), Long::sum);
         return fill(p.keys(), p.source().fields(), AnnotationValue.error(msg));
     }

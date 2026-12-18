@@ -32,7 +32,10 @@ public final class HttpGateway implements HttpFetcher {
     private final HostPolicy defaultPolicy;
     private final Duration baseBackoff;
     private final Map<String, Guards> guards = new ConcurrentHashMap<>();
+    // HTTP/1.1 fixo: em 18/12/2026 o rest.ensembl.org devolveu "Broken pipe" ao cliente HTTP/2 do Java
+    // (curl em HTTP/2 e o mesmo cliente em HTTP/1.1 funcionaram). As APIs usadas nao precisam de HTTP/2.
     private final HttpClient client = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
             .followRedirects(HttpClient.Redirect.NORMAL) // NORMAL nao segue https -> http
             .build();
     private final String userAgent;

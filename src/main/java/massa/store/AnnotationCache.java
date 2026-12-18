@@ -29,6 +29,9 @@ public final class AnnotationCache {
         for (VariantKey k : keys) byText.put(k.toString(), k);
         List<String> texts = List.copyOf(byText.keySet());
         Timestamp cutoff = Timestamp.from(Instant.now().minus(ttl));
+        // mesma conexao das escritas: sem o lock, uma leitura no meio da transacao de putAll de outra fonte
+        // falhava (visto em 18/12/2026 com vep e myvariant na mesma execucao)
+        synchronized (store) {
         for (int i = 0; i < texts.size(); i += CHUNK) {
             List<String> part = texts.subList(i, Math.min(texts.size(), i + CHUNK));
             String in = String.join(",", java.util.Collections.nCopies(part.size(), "?"));
@@ -43,6 +46,7 @@ public final class AnnotationCache {
                     while (rs.next()) out.put(byText.get(rs.getString(1)), rs.getString(2));
                 }
             }
+        }
         }
         return out;
     }

@@ -32,7 +32,13 @@ public final class MyVariantSource implements AnnotationSource {
             "myvariant.gnomad_exome_af", "/gnomad_exome/af/af",
             "myvariant.cadd_phred", "/cadd/phred",
             "myvariant.rsid", "/dbsnp/rsid");
-    private static final String REQUEST_FIELDS = "gnomad_genome.af,gnomad_exome.af,cadd.phred,dbsnp.rsid,clinvar.variant_id";
+    /**
+     * Na resposta real (18/12/2026) o hg38 nao traz cadd.phred; o CADD vem do dbNSFP (so SNVs nao
+     * sinonimas). Usa cadd.phred quando existe e dbnsfp.cadd.phred como segunda opcao.
+     */
+    private static final Map<String, String> FALLBACK = Map.of("myvariant.cadd_phred", "/dbnsfp/cadd/phred");
+    private static final String REQUEST_FIELDS =
+            "gnomad_genome.af,gnomad_exome.af,cadd.phred,dbnsfp.cadd.phred,dbsnp.rsid,clinvar.variant_id";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private final HttpFetcher http;
@@ -52,7 +58,9 @@ public final class MyVariantSource implements AnnotationSource {
         try {
             JsonNode src = MAPPER.readTree(http.get(URI.create("https://myvariant.info/v1/metadata?assembly=" + assembly()))).path("src");
             List<String> parts = new ArrayList<>();
-            for (String name : List.of("gnomad_genome", "gnomad_exome", "cadd", "dbsnp")) {
+            // metadata real: as versoes ficam em src.gnomad (genoma e exoma juntos), src.cadd,
+            // src.dbnsfp e src.dbsnp; versao nula e ignorada
+            for (String name : List.of("gnomad", "gnomad_genome", "gnomad_exome", "cadd", "dbnsfp", "dbsnp")) {
                 JsonNode v = src.path(name).path("version");
                 if (!v.isMissingNode() && !v.isNull()) parts.add(name + "=" + v.asText());
             }
@@ -123,7 +131,11 @@ public final class MyVariantSource implements AnnotationSource {
             for (String f : FIELDS) {
                 if (item == null) m.put(f, AnnotationValue.error("sem resposta do MyVariant"));
                 else if (item.path("notfound").asBoolean(false)) m.put(f, AnnotationValue.absent());
-                else m.put(f, value(item.at(PATHS.get(f))));
+                else {
+                    AnnotationValue v = value(item.at(PATHS.get(f)));
+                    if (v.status() == AnnotationValue.Status.ABSENT && FALLBACK.containsKey(f)) v = value(item.at(FALLBACK.get(f)));
+                    m.put(f, v);
+                }
             }
             out.put(keys.get(i), m);
         }

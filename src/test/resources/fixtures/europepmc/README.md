@@ -1,11 +1,10 @@
 # Fixtures do Europe PMC e do esummary do PubMed
 
-Todos os arquivos daqui sao **sinteticos** (escritos no formato descrito na documentacao dos dois servicos,
-sem acesso a rede no ambiente do M7). Os PMIDs 90000001 a 90000003 e os textos sao inventados e marcados
-"Sintetico"; o 99999999 simula um PMID inexistente (campo `error`).
-
-Pela regra 7 do roteiro, a resposta real prevalece: rode `bash scripts/fetch-europepmc-fixtures.sh` com rede
-e confira em especial a sintaxe `GENE:APOE` da consulta (NV; o codigo repete com `APOE AND "Cys130Arg"` se o
-servico recusar), os campos `pmid`, `abstractText`, `pubYear` e `journalInfo.journal.title`, e o campo
-`error` do esummary. Os testes usam os PMIDs sinteticos; ao trocar pelas respostas reais, ajuste os PMIDs
-esperados em `LiteratureAgentTest`.
+- `search.real.json`, `esummary-42771289.real.json` e `esummary-99999999.real.json`: respostas
+  **reais** (18/12/2026), gravadas por `bash scripts/fetch-europepmc-fixtures.sh` e usadas por
+  `EuropePmcToolTest` para conferir os campos (`pmid`, `abstractText`, `pubYear`,
+  `journalInfo.journal.title`, `error` do esummary). A resposta real mostrou que o campo de gene
+  da busca e `GENE_PROTEIN:`; `GENE:` nao existe e devolvia 0 resultados.
+- `search.json` e `esummary-9000000*.json`: **sinteticos**, no mesmo formato. Ficam para
+  `LiteratureAgentTest`, que precisa de resumos controlados para testar as regras de citacao
+  (PMID fora do conjunto, gene ausente do resumo, PMID inexistente).

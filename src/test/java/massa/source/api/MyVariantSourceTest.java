@@ -38,15 +38,17 @@ class MyVariantSourceTest {
     @Test
     void encontradoENaoEncontrado() throws Exception {
         MyVariantSource s = new MyVariantSource(http(), GenomeBuild.GRCH38);
-        assertThat(s.info().version()).isEqualTo("gnomad_genome=4.1;gnomad_exome=4.1;cadd=1.7;dbsnp=156");
+        assertThat(s.info().version()).isEqualTo("gnomad=2.1.1;dbnsfp=4.8a;dbsnp=156");
         VariantKey apoe = VariantKey.parse("GRCh38:19:44908684:T:C");
         VariantKey other = VariantKey.parse("GRCh38:1:230817770:G:A");
         VariantKey nf = VariantKey.parse("GRCh38:1:1:A:T");
         Map<VariantKey, Map<String, AnnotationValue>> r = s.annotate(List.of(apoe, other, nf));
-        assertThat(r.get(apoe).get("myvariant.gnomad_genome_af").value()).isEqualTo("0.1534");
-        assertThat(r.get(apoe).get("myvariant.cadd_phred").value()).isEqualTo("23.1");
+        assertThat(r.get(apoe).get("myvariant.gnomad_genome_af").value()).isEqualTo("0.157101");
+        assertThat(r.get(apoe).get("myvariant.cadd_phred").value()).isEqualTo("16.6"); // via dbnsfp: o hg38 nao tem cadd.phred
         assertThat(r.get(apoe).get("myvariant.rsid").value()).isEqualTo("rs429358");
         assertThat(r.get(other).get("myvariant.gnomad_exome_af").status()).isEqualTo(Status.ABSENT);
+        assertThat(r.get(other).get("myvariant.cadd_phred").status()).isEqualTo(Status.ABSENT);
+        assertThat(r.get(other).get("myvariant.rsid").value()).isEqualTo("rs79776210");
         assertThat(r.get(nf).values()).extracting(AnnotationValue::status).containsOnly(Status.ABSENT);
     }
 

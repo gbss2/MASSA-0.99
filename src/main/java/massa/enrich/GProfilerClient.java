@@ -18,6 +18,7 @@ import massa.source.HttpFetcher;
 public final class GProfilerClient {
     static final URI ENDPOINT = URI.create("https://biit.cs.ut.ee/gprofiler/api/gost/profile/");
     /** Nome do campo do universo na requisicao: NAO CONFERIDO na API real. */
+    /** Conferido na API real em 18/12/2026 (effective_domain_size = tamanho do universo). */
     static final String BACKGROUND_FIELD = "background";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -48,7 +49,7 @@ public final class GProfilerClient {
         JsonNode resp = MAPPER.readTree(http.postJson(ENDPOINT, requestBody(genes, background)));
         JsonNode result = resp.path("result");
         if (!result.isArray()) throw new IOException("resposta do g:Profiler sem 'result'");
-        List<String> query = new ArrayList<>(genes);
+        List<String> query = mappedOrder(resp, new ArrayList<>(genes));
         List<EnrichmentResult> out = new ArrayList<>();
         for (JsonNode r : result) {
             int k = r.path("intersection_size").asInt();
@@ -63,7 +64,24 @@ public final class GProfilerClient {
         return out;
     }
 
-    /** intersections: um item por gene da consulta, na ordem enviada; item nao vazio = gene no termo. */
+    /**
+     * intersections segue a lista meta.genes_metadata.query.query_1.ensgs (genes que mapearam), nao a
+     * lista enviada: um simbolo sem mapeamento sai da lista e desloca os demais. Sem esses metadados,
+     * usa a ordem enviada.
+     */
+    static List<String> mappedOrder(JsonNode resp, List<String> sent) {
+        JsonNode q = resp.path("meta").path("genes_metadata").path("query").path("query_1");
+        JsonNode ensgs = q.path("ensgs");
+        JsonNode mapping = q.path("mapping");
+        if (!ensgs.isArray() || !mapping.isObject()) return sent;
+        java.util.Map<String, String> byEnsg = new java.util.HashMap<>();
+        mapping.fields().forEachRemaining(e -> e.getValue().forEach(id -> byEnsg.putIfAbsent(id.asText(), e.getKey())));
+        List<String> out = new ArrayList<>();
+        for (JsonNode id : ensgs) out.add(byEnsg.getOrDefault(id.asText(), id.asText()));
+        return out;
+    }
+
+    /** intersections: um item por gene mapeado, na ordem de mappedOrder; item nao vazio = gene no termo. */
     private static List<String> hits(JsonNode intersections, List<String> query) {
         List<String> out = new ArrayList<>();
         if (!intersections.isArray()) return out;

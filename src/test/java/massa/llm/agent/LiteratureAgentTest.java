@@ -27,7 +27,9 @@ class LiteratureAgentTest {
         FakeHttp h = new FakeHttp();
         String search = withArticles ? FakeHttp.resource("/fixtures/europepmc/search.json")
                 : "{\"hitCount\":0,\"resultList\":{\"result\":[]}}";
-        h.gets.put(SEARCH_PREFIX + "GENE%3AAPOE%20AND%20%22p.Cys130Arg%22&format=json&pageSize=10&resultType=core", search);
+        h.gets.put(SEARCH_PREFIX + "GENE_PROTEIN%3AAPOE%20AND%20%22p.Cys130Arg%22&format=json&pageSize=10&resultType=core", search);
+        // sem resultado na primeira busca, a ferramenta repete com a consulta livre
+        h.gets.put(SEARCH_PREFIX + "APOE%20AND%20%22Cys130Arg%22&format=json&pageSize=10&resultType=core", search);
         for (String p : List.of("90000001", "90000002", "99999999")) {
             h.gets.put(ESUMMARY + p, FakeHttp.resource("/fixtures/europepmc/esummary-" + p + ".json"));
         }
@@ -98,7 +100,7 @@ class LiteratureAgentTest {
     @Test void pmidInexistenteNoPubmedTambemEDescartado() throws Exception {
         try (MassaStore store = MassaStore.open(dir.resolve("d.duckdb"))) {
             FakeHttp h = http(true);
-            h.gets.put(SEARCH_PREFIX + "GENE%3AAPOE%20AND%20%22p.Cys130Arg%22&format=json&pageSize=10&resultType=core",
+            h.gets.put(SEARCH_PREFIX + "GENE_PROTEIN%3AAPOE%20AND%20%22p.Cys130Arg%22&format=json&pageSize=10&resultType=core",
                     FakeHttp.resource("/fixtures/europepmc/search.json").replace("90000002", "99999999"));
             FakeLlmClient llm = new FakeLlmClient(true, "{\"claims\":[{\"text\":\"x\",\"pmids\":[\"99999999\"]}]}");
             var r = agent(llm, h, store).run(q);

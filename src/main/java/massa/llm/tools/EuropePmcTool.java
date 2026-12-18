@@ -24,16 +24,18 @@ public final class EuropePmcTool {
     }
 
     /**
-     * Consulta {@code GENE:<gene> AND "<alteracao>"}; se o servico recusar a sintaxe (NV), repete com
-     * {@code <gene> AND "<alteracao sem p.>"}.
+     * Consulta {@code GENE_PROTEIN:<gene> AND "p.<alteracao>"}; se o servico falhar ou nao achar nada,
+     * repete com {@code <gene> AND "<alteracao sem p.>"}. Conferido na API real em 18/12/2026: o campo
+     * {@code GENE:} nao existe (0 resultados para APOE); {@code GENE_PROTEIN:} e o campo do servico.
      */
     public List<Article> search(String gene, String proteinChangeOrNull, int max) throws IOException {
         String change = shortChange(proteinChangeOrNull);
-        String primary = "GENE:" + gene + (change == null ? "" : " AND \"p." + change + "\"");
+        String primary = "GENE_PROTEIN:" + gene + (change == null ? "" : " AND \"p." + change + "\"");
         String fallback = gene + (change == null ? "" : " AND \"" + change + "\"");
         String body;
         try {
             body = get(primary, max);
+            if (JSON.readTree(body).path("hitCount").asInt(0) == 0) body = get(fallback, max);
         } catch (IOException e) {
             body = get(fallback, max);
         }

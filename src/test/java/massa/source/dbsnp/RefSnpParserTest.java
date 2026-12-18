@@ -2,6 +2,9 @@ package massa.source.dbsnp;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import massa.core.GenomeBuild;
 import massa.core.VariantKey;
 import massa.core.VariantNormalizer;
@@ -33,8 +36,16 @@ class RefSnpParserTest {
         assertThat(r.warnings()).anyMatch(w -> w.contains("fundido"));
     }
 
+    /** A resposta real de rs79776210 tem GRCh37 e GRCh38; o teste tira a posicao GRCh37. */
     @Test void semPosicaoNoBuild() throws Exception {
-        RsResolution r = RefSnpParser.parse(FixtureFetcher.read("79776210"), GenomeBuild.GRCH37, n);
+        ObjectMapper m = new ObjectMapper();
+        ObjectNode root = (ObjectNode) m.readTree(FixtureFetcher.read("79776210"));
+        ArrayNode placements = (ArrayNode) root.path("primary_snapshot_data").path("placements_with_allele");
+        for (int i = placements.size() - 1; i >= 0; i--) {
+            if (placements.get(i).toString().contains("GRCh37")) placements.remove(i);
+        }
+        assertThat(RefSnpParser.parse(FixtureFetcher.read("79776210"), GenomeBuild.GRCH37, n).keys()).isNotEmpty();
+        RsResolution r = RefSnpParser.parse(m.writeValueAsString(root), GenomeBuild.GRCH37, n);
         assertThat(r.keys()).isEmpty();
         assertThat(r.warnings()).isNotEmpty();
     }

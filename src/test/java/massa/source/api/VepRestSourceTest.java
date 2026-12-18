@@ -30,13 +30,16 @@ class VepRestSourceTest {
         VariantKey cftr = VariantKey.parse("GRCh38:7:117559590:ATCT:A");
         VariantKey none = VariantKey.parse("GRCh38:2:1000:A:G");
         VepRestSource s = new VepRestSource(http(true), GenomeBuild.GRCH38);
-        assertThat(s.info().version()).isEqualTo("e115");
+        assertThat(s.info().version()).isEqualTo("e116");
         Map<VariantKey, Map<String, AnnotationValue>> r = s.annotate(List.of(apoe, intron, cftr, none));
         assertThat(r.get(apoe).get("vep.gene").value()).isEqualTo("APOE");
         assertThat(r.get(apoe).get("vep.transcript").value()).isEqualTo("ENST00000252486"); // MANE, nao o primeiro
         assertThat(r.get(apoe).get("vep.hgvsp").value()).endsWith("p.Cys130Arg");
         assertThat(r.get(apoe).get("vep.protein_pos").value()).isEqualTo("130");
-        assertThat(r.get(intron).get("vep.transcript").value()).isEqualTo("ENST00000000001"); // canonical
+        // dois canonicos: o do gene vizinho (upstream) vem antes; fica o que tem a consequencia mais grave
+        assertThat(r.get(intron).get("vep.transcript").value()).isEqualTo("ENST00000789895");
+        assertThat(r.get(intron).get("vep.consequence").value()).isEqualTo("intron_variant&non_coding_transcript_variant");
+        assertThat(r.get(intron).get("vep.gene").status()).isEqualTo(Status.ABSENT); // lncRNA sem simbolo
         assertThat(r.get(intron).get("vep.hgvsp").status()).isEqualTo(Status.ABSENT);
         assertThat(r.get(cftr).get("vep.consequence").value()).isEqualTo("inframe_deletion");
         assertThat(r.get(cftr).get("vep.all_transcripts_json").value()).startsWith("[{");

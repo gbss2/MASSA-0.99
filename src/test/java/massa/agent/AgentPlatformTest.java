@@ -49,7 +49,9 @@ class AgentPlatformTest {
              Statement st = s.connection().createStatement();
              ResultSet q = st.executeQuery("SELECT count(*) FROM variant WHERE run_id = '" + r.runId() + "'")) {
             q.next();
-            assertThat(q.getLong(1)).isEqualTo(9); // rs538831129 (fundido) cai em rs429358, ja presente
+            // respostas reais do dbSNP: rs334 e rs6025 tem 3 alelos alternativos cada (9 rsIDs -> 13 chaves);
+            // rs538831129 foi fundido em rs11466445, repeticao GGC que exige o genoma e fica so no aviso
+            assertThat(q.getLong(1)).isEqualTo(13);
         }
     }
 }

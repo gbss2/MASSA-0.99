@@ -1,0 +1,53 @@
+{
+  "version": "6.9",
+  "hitCount": 53,
+  "request": {
+    "queryString": "GENE_PROTEIN:APOE AND \"p.Cys130Arg\""
+  },
+  "resultList": {
+    "result": [
+      {
+        "id": "42771289",
+        "source": "MED",
+        "pmid": "42771289",
+        "title": "APOE ε4 variant interpretation and protein numbering discrepancy: a case report.",
+        "pubYear": "2026",
+        "journalTitle": null,
+        "journalInfo": {
+          "journal": {
+            "title": "Molecular biology reports"
+          }
+        },
+        "abstractText": "<h4>Background</h4>Alzheimer's disease (AD) is the leading cause of dementia worldwide, and the apolipoprotein E (APOE) ε4 allele is the strongest genetic risk factor for late-onset form. Differences in protein numbering conventions may complicate recognition of clinically important variants during genomic interpretation.<h4>Methods</h4>We report a 57-year-old man with early-onset AD who underwent next-generation sequencing (NGS). Genetic findings were interpreted using transcript, protein, and dbSNP annotations to assess the clinical significance of the identified variant.<h4>Results</h4>NGS identified a homozygous APOE variant annotated as p.Cys130Arg. This annotation corresponds to the APOE ε4-defining rs429358 variant, commonly reported as Cys112Arg in the mature protein sequence. The variant was initially classified as a variant of uncertain significance (VUS) in the clinical genetic report. Subsequent review demonstrated that p.Cys130Arg and Cys112Arg represent equivalent annotations of the same rs429358 allele.<h4>Conclusions</h4>This case highlights how alternative protein numbering conventions may complicate variant interpretation and underscores the importance of integrating genomic, transcript, protein, and dbSNP-level information during clinical genomic analysis."
+      },
+      {
+        "id": "42339148",
+        "source": "MED",
+        "pmid": "42339148",
+        "title": "Case Report of Dual Variants in &lt;i&gt;SLC1A4&lt;/i&gt; and &lt;i&gt;APOE&lt;/i&gt;: A Possible Link Between Amino Acid and Lipid Metabolism.",
+        "pubYear": "2026",
+        "journalTitle": null,
+        "journalInfo": {
+          "journal": {
+            "title": "Clinical case reports"
+          }
+        },
+        "abstractText": "Spastic tetraplegia, thin corpus callosum, and progressive microcephaly (SPATCCM) is a rare autosomal recessive neurodevelopmental disorder linked to biallelic variants in the <i>SLC1A4</i> gene, which encodes the ASCT1 amino acid transporter critical for neutral amino acid uptake in neurons. While <i>SLC1A4</i> mutations are well established in SPATCCM, the potential impact of additional genetic factors on disease progression remains unexplored. We report a rare case of an 8-month-old male with severe global developmental delay and progressive microcephaly, identified with whole-exome sequencing to have a novel combination of homozygous <i>SLC1A4</i> (p.Arg457Trp) and heterozygous <i>APOE</i> (p.Cys130Arg) mutations. Neuroimaging revealed severe hypomyelination and diffuse white matter abnormalities. This is the first reported case of SPATCCM with an <i>APOE</i> variant, implicating a potential interplay between amino acid transport deficiencies and lipid metabolism in brain development."
+      },
+      {
+        "id": "42389238",
+        "source": "MED",
+        "pmid": "42389238",
+        "title": "Hyperkinetic manifestations in sporadic parkinsonism: An exploratory case series with APOE and NOS3 variants.",
+        "pubYear": "2026",
+        "journalTitle": null,
+        "journalInfo": {
+          "journal": {
+            "title": "Clinical parkinsonism & related disorders"
+          }
+        },
+        "abstractText": "Background Hyperkinetic motor features are uncommon in Parkinson's disease and related parkinsonisms and may reflect underlying genetic susceptibility. Methods We describe three sporadic patients with parkinsonism and prominent hyperkinetic manifestations who underwent clinical exome sequencing. To provide preliminary context for these observations, we reviewed genetic data from an additional cohort of 11 patients with sporadic parkinsonism who underwent clinical exome sequencing in our center but did not exhibit early hyperkinetic manifestations Results All patients carried heterozygous variants in genes involved in vascular, inflammatory, and tau related pathways (NOS3 c.774 T > C; APOE c.388 T > C). Clinical phenotypes ranged from late-onset parkinsonism with severe choreic dyskinesias to young-onset dystonic parkinsonism with excellent dopaminergic responsiveness. Dopaminergic dysfunction was supported by functional neuroimaging. Conclusions These cases suggest that APOE and NOS3 variants may act as susceptibility modifiers, predisposing to hyperkinetic phenotypes within the parkinsonian spectrum."
+      }
+    ]
+  }
+}

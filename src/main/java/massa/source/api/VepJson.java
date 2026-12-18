@@ -15,10 +15,25 @@ final class VepJson {
 
     private VepJson() {}
 
-    /** Primeiro com mane_select nao vazio; senao o primeiro com canonical == 1; senao o primeiro. */
     static JsonNode reference(JsonNode transcripts) {
+        return reference(transcripts, "");
+    }
+
+    /**
+     * Primeiro com mane_select nao vazio; senao o primeiro canonico cuja consequencia inclui a mais
+     * grave da variante; senao o primeiro canonico; senao o primeiro. A resposta real (18/12/2026)
+     * mostrou um caso com dois canonicos: um gene vizinho (upstream) listado antes do transcrito em
+     * que a variante e intronica; sem o segundo passo, vep.consequence contradizia vep.most_severe.
+     */
+    static JsonNode reference(JsonNode transcripts, String mostSevere) {
         if (transcripts == null || !transcripts.isArray() || transcripts.isEmpty()) return null;
         for (JsonNode t : transcripts) if (!text(t, "mane_select").isEmpty()) return t;
+        if (mostSevere != null && !mostSevere.isEmpty()) {
+            for (JsonNode t : transcripts) {
+                if (t.path("canonical").asInt(0) != 1) continue;
+                for (JsonNode c : t.path("consequence_terms")) if (mostSevere.equals(c.asText())) return t;
+            }
+        }
         for (JsonNode t : transcripts) if (t.path("canonical").asInt(0) == 1) return t;
         return transcripts.get(0);
     }
@@ -27,7 +42,7 @@ final class VepJson {
         Map<String, AnnotationValue> m = new LinkedHashMap<>();
         m.put("vep.most_severe", value(text(item, "most_severe_consequence")));
         JsonNode all = item.get("transcript_consequences");
-        JsonNode t = reference(all);
+        JsonNode t = reference(all, text(item, "most_severe_consequence"));
         if (t == null) {
             for (String f : FIELDS) m.putIfAbsent(f, AnnotationValue.absent());
             return m;

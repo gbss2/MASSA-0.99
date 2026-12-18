@@ -1,4 +1,4 @@
-{"version":"6.9","hitCount":3,"request":{"queryString":"GENE:APOE AND \"p.Cys130Arg\"","resultType":"core","pageSize":10},
+{"version":"6.9","hitCount":3,"request":{"queryString":"GENE_PROTEIN:APOE AND \"p.Cys130Arg\"","resultType":"core","pageSize":10},
  "resultList":{"result":[
   {"id":"90000001","source":"MED","pmid":"90000001","title":"Sintetico: APOE Cys130Arg e risco de doenca de Alzheimer.",
    "pubYear":"2020","journalInfo":{"journal":{"title":"Revista Sintetica de Genetica"}},

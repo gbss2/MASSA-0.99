@@ -1,9 +1,268 @@
-{"result":[
- {"native":"GO:0007268","name":"chemical synaptic transmission","source":"GO:BP","p_value":0.0021,"significant":true,
-  "term_size":40,"query_size":4,"intersection_size":3,"effective_domain_size":2000,
-  "intersections":[["IEA"],[],["TAS","IDA"],["IEA"]]},
- {"native":"REAC:R-HSA-112316","name":"Neuronal System","source":"REAC","p_value":0.31,"significant":false,
-  "term_size":300,"query_size":4,"intersection_size":1,"effective_domain_size":2000,
-  "intersections":[[],[],[],["TAS"]]}
-],
-"meta":{"query_metadata":{"organism":"hsapiens"},"version":"sintetico"}}
+{
+  "result": [
+    {
+      "effective_domain_size": 20972,
+      "goshv": 14594,
+      "intersection_size": 4,
+      "intersections": [
+        [],
+        [
+          "ISS",
+          "IBA",
+          "IEA"
+        ],
+        [
+          "IC"
+        ],
+        [
+          "ISS"
+        ],
+        [
+          "IC"
+        ]
+      ],
+      "name": "regulation of skeletal muscle contraction by regulation of release of sequestered calcium ion",
+      "native": "GO:0014809",
+      "p_value": 6.515544757714594E-13,
+      "precision": 0.8,
+      "query": "query_1",
+      "query_size": 5,
+      "recall": 0.8,
+      "significant": true,
+      "source": "GO:BP",
+      "term_size": 5,
+      "source_order": 4471,
+      "group_id": 1
+    },
+    {
+      "effective_domain_size": 20972,
+      "goshv": 14382,
+      "intersection_size": 5,
+      "intersections": [
+        [
+          "IMP",
+          "ISS",
+          "IBA"
+        ],
+        [
+          "ISS",
+          "IBA",
+          "IEA"
+        ],
+        [
+          "IDA",
+          "IC"
+        ],
+        [
+          "ISS"
+        ],
+        [
+          "IDA",
+          "IC"
+        ]
+      ],
+      "name": "regulation of release of sequestered calcium ion into cytosol by sarcoplasmic reticulum",
+      "native": "GO:0010880",
+      "p_value": 6.515544757714594E-13,
+      "precision": 1.0,
+      "query": "query_1",
+      "query_size": 5,
+      "recall": 0.16666666666666666,
+      "significant": true,
+      "source": "GO:BP",
+      "term_size": 30,
+      "source_order": 4259,
+      "group_id": 1
+    },
+    {
+      "effective_domain_size": 20972,
+      "goshv": 14593,
+      "intersection_size": 5,
+      "intersections": [
+        [
+          "IMP",
+          "ISS",
+          "IBA"
+        ],
+        [
+          "ISS",
+          "IBA",
+          "IEA"
+        ],
+        [
+          "IDA",
+          "IC"
+        ],
+        [
+          "ISS"
+        ],
+        [
+          "IDA",
+          "IC"
+        ]
+      ],
+      "name": "release of sequestered calcium ion into cytosol by sarcoplasmic reticulum",
+      "native": "GO:0014808",
+      "p_value": 9.895042200732561E-13,
+      "precision": 1.0,
+      "query": "query_1",
+      "query_size": 5,
+      "recall": 0.14285714285714285,
+      "significant": true,
+      "source": "GO:BP",
+      "term_size": 35,
+      "source_order": 4470,
+      "group_id": 1
+    },
+    {
+      "effective_domain_size": 20972,
+      "goshv": 31580,
+      "intersection_size": 5,
+      "intersections": [
+        [
+          "IMP",
+          "ISS",
+          "IBA"
+        ],
+        [
+          "ISS",
+          "IBA",
+          "IEA"
+        ],
+        [
+          "IDA",
+          "IC"
+        ],
+        [
+          "ISS"
+        ],
+        [
+          "IDA",
+          "IC"
+        ]
+      ],
+      "name": "release of sequestered calcium ion into cytosol by endoplasmic reticulum",
+      "native": "GO:1903514",
+      "p_value": 9.96486608722967E-13,
+      "precision": 1.0,
+      "query": "query_1",
+      "query_size": 5,
+      "recall": 0.13513513513513514,
+      "significant": true,
+      "source": "GO:BP",
+      "term_size": 37,
+      "source_order": 21457,
+      "group_id": 1
+    },
+    {
+      "effective_domain_size": 20972,
+      "goshv": 25056,
+      "intersection_size": 5,
+      "intersections": [
+        [
+          "IMP",
+          "ISS",
+          "IBA"
+        ],
+        [
+          "ISS",
+          "IBA",
+          "IEA"
+        ],
+        [
+          "IDA",
+          "IC"
+        ],
+        [
+          "ISS"
+        ],
+        [
+          "IDA",
+          "IC"
+        ]
+      ],
+      "name": "sarcoplasmic reticulum calcium ion transport",
+      "native": "GO:0070296",
+      "p_value": 1.5557423344857188E-12,
+      "precision": 1.0,
+      "query": "query_1",
+      "query_size": 5,
+      "recall": 0.11904761904761904,
+      "significant": true,
+      "source": "GO:BP",
+      "term_size": 42,
+      "source_order": 14933,
+      "group_id": 1
+    },
+    {
+      "effective_domain_size": 20972,
+      "goshv": 14564,
+      "intersection_size": 4,
+      "intersections": [
+        [],
+        [
+          "ISS",
+          "IBA",
+          "IEA"
+        ],
+        [
+          "IC"
+        ],
+        [
+          "ISS"
+        ],
+        [
+          "IC"
+        ]
+      ],
+      "name": "regulation of skeletal muscle contraction by calcium ion signaling",
+      "native": "GO:0014722",
+      "p_value": 2.236583369953418E-12,
+      "precision": 0.8,
+      "query": "query_1",
+      "query_size": 5,
+      "recall": 0.5,
+      "significant": true,
+      "source": "GO:BP",
+      "term_size": 8,
+      "source_order": 4441,
+      "group_id": 1
+    }
+  ],
+  "meta": {
+    "genes_metadata": {
+      "failed": [],
+      "ambiguous": {},
+      "duplicates": [],
+      "query": {
+        "query_1": {
+          "mapping": {
+            "CASQ2": [
+              "ENSG00000118729"
+            ],
+            "CASQ1": [
+              "ENSG00000143318"
+            ],
+            "GSTO1": [
+              "ENSG00000148834"
+            ],
+            "DMD": [
+              "ENSG00000198947"
+            ],
+            "GSTM2": [
+              "ENSG00000213366"
+            ]
+          },
+          "ensgs": [
+            "ENSG00000118729",
+            "ENSG00000143318",
+            "ENSG00000148834",
+            "ENSG00000198947",
+            "ENSG00000213366"
+          ]
+        }
+      }
+    },
+    "version": "e114_eg62_p19_9dc92ac8"
+  }
+}

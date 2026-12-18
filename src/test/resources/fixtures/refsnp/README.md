@@ -1,17 +1,14 @@
 # Fixtures do NCBI Variation Services (refsnp)
 
-**Atenção: as fixtures deste diretório são sintéticas.** Na execução de M1-T07 e M1-T09
-o host `api.ncbi.nlm.nih.gov` estava bloqueado no ambiente de trabalho, então os arquivos
-foram montados à mão no formato descrito no roteiro, com as posições conhecidas de cada
-rsID. Cada arquivo traz o campo `_massa_fixture` marcando isso.
+As fixtures deste diretorio sao respostas **reais** de `api.ncbi.nlm.nih.gov/variation/v0/refsnp`
+(baixadas em 18/12/2026 com `bash scripts/fetch-refsnp-fixtures.sh`). Com elas, as linhas do
+conjunto de regressao que vinham de memoria foram conferidas e passaram para `dbsnp-2026-12-18`.
 
-Para trocá-las pelas respostas reais (regra 7 do roteiro: a fixture real vence):
+O que a resposta real mudou nos testes: rs79776210 tem posicao no GRCh37 (o teste de "sem posicao"
+tira essa posicao da resposta); rs538831129 foi fundido em rs11466445 (repeticao GGC que exige o
+genoma de referencia).
 
-    bash scripts/fetch-refsnp-fixtures.sh
-
-Depois rode `./mvnw -q verify`. Se algum valor esperado divergir, corrija o valor no teste
-ou em `src/test/resources/regression/rs_to_key.tsv` (mudando a origem para `dbsnp-<data>`).
-Em especial, o alvo da fusão de `rs538831129` aqui é fictício (`rs429358`).
+Historico: no M1 o host estava bloqueado e os arquivos eram sinteticos.
 
 ## Conjunto de regressão (M1-T09)
 

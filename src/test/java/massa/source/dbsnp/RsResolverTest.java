@@ -30,8 +30,10 @@ class RsResolverTest {
     @Test void fundidoSegueUmNivel() throws Exception {
         RsResolution r = resolver.resolve(RsId.parse("rs538831129"), GenomeBuild.GRCH38);
         assertThat(r.queried()).isEqualTo(RsId.parse("rs538831129"));
-        assertThat(r.current()).isNotEqualTo(r.queried());
-        assertThat(r.keys()).isNotEmpty();
+        // resposta real: rs538831129 foi fundido em rs11466445, uma repeticao GGC (delins) que so
+        // vira chave com o genoma de referencia; sem ele, fica o aviso
+        assertThat(r.current()).isEqualTo(RsId.parse("rs11466445"));
+        assertThat(r.keys().size() + r.warnings().size()).isGreaterThanOrEqualTo(1);
         assertThat(f.calls).hasSize(2);
     }
 }

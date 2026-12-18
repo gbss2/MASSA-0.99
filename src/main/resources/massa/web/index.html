@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MASSA</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="aviso" role="note">MASSA - somente para pesquisa; nao validado para uso diagnostico.</header>
+  <nav>
+    <button type="button" data-tela="nova" class="ativa">Nova análise</button>
+    <button type="button" data-tela="config">Configuração</button>
+    <button type="button" data-tela="progresso">Progresso</button>
+    <button type="button" data-tela="variantes">Variantes</button>
+    <button type="button" data-tela="enriquecimento">Enriquecimento</button>
+    <button type="button" data-tela="historico">Histórico</button>
+  </nav>
+  <main>
+    <section id="tela-nova" class="tela">
+      <h1>Nova análise</h1>
+      <form id="form-nova">
+        <label>Tipo de entrada
+          <select name="input_type">
+            <option value="vcf">VCF (.vcf, .vcf.gz)</option>
+            <option value="tsv">TSV/CSV (chrom, pos, ref, alt)</option>
+            <option value="rs">Lista de rsIDs</option>
+          </select>
+        </label>
+        <label>Arquivo <input type="file" name="input" required></label>
+        <label>Build do genoma
+          <select name="assembly" required>
+            <option value="" selected disabled>escolha</option>
+            <option value="GRCh38">GRCh38</option>
+            <option value="GRCh37">GRCh37</option>
+          </select>
+        </label>
+        <label>Regiões (BED, opcional) <input type="file" name="bed"></label>
+        <label>Família (PED, opcional; só com VCF) <input type="file" name="ped"></label>
+        <label>Termos HPO (separados por vírgula) <input type="text" name="hpo" placeholder="HP:0001250, HP:0001263"></label>
+        <label class="caixa"><input type="checkbox" name="allow_online"> Permitir consultas online
+          <small>envia coordenadas das variantes a serviços externos</small></label>
+        <p>Fontes e limites vêm da tela Configuração.</p>
+        <button type="submit">Iniciar</button>
+        <p id="nova-erro" class="erro" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="tela-config" class="tela" hidden>
+      <h1>Configuração</h1>
+      <h2>Fontes</h2>
+      <table id="tabela-fontes">
+        <thead><tr><th>Usar</th><th>Fonte</th><th>Versão</th><th>Instalada</th><th>Licença</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <h2>Filtros e score</h2>
+      <label>Frequência alélica máxima (max_af) <input type="number" id="cfg-max-af" min="0" max="1" step="0.0001"></label>
+      <fieldset id="cfg-impactos"><legend>Impactos mantidos</legend></fieldset>
+      <fieldset id="cfg-pesos"><legend>Pesos do score</legend></fieldset>
+    </section>
+
+    <section id="tela-progresso" class="tela" hidden>
+      <h1>Progresso</h1>
+      <p id="prog-execucao">Nenhuma execução acompanhada.</p>
+      <ol id="prog-etapas"></ol>
+      <p>Variantes processadas: <span id="prog-variantes">0</span></p>
+      <p>Erros por fonte: <span id="prog-erros">nenhum</span></p>
+      <p>Estado: <span id="prog-estado">-</span></p>
+      <button type="button" id="prog-cancelar" disabled>Cancelar</button>
+    </section>
+
+    <section id="tela-variantes" class="tela" hidden>
+      <h1>Variantes</h1>
+      <p>Disponível após uma execução concluída.</p>
+    </section>
+
+    <section id="tela-enriquecimento" class="tela" hidden>
+      <h1>Enriquecimento</h1>
+      <p>Disponível após uma execução concluída.</p>
+    </section>
+
+    <section id="tela-historico" class="tela" hidden>
+      <h1>Histórico</h1>
+      <p>Execuções deste servidor.</p>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

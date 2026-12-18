@@ -73,6 +73,35 @@ public final class WebServer implements AutoCloseable {
 
     private void routes(Javalin a) {
         a.get("/", this::index);
+        a.get("/app.js", ctx -> asset(ctx, "app.js", "text/javascript; charset=utf-8"));
+        a.get("/app.css", ctx -> asset(ctx, "app.css", "text/css; charset=utf-8"));
+        a.get("/api/config", ctx -> ctx.json(WebConfig.defaults()));
+        a.post("/api/runs/{id}/cancel", ctx -> {
+            if (!runs.cancel(ctx.pathParam("id"))) throw new NotFoundResponse("execucao nao encontrada");
+            ctx.json(runs.json(run(ctx)));
+        });
+        a.sse("/api/runs/{id}/events", client -> {
+            RunService.Run r = runs.get(client.ctx().pathParam("id")).orElse(null);
+            if (r == null) {
+                client.sendEvent("done", "{\"status\":\"NOT_FOUND\"}");
+                client.close();
+                return;
+            }
+            client.keepAlive();
+            Runnable unsubscribe = runs.subscribe(r, ev -> {
+                String type = ev.path("type").asText();
+                client.sendEvent(type, ev.toString());
+                if (type.equals("done")) client.close();
+            });
+            client.onClose(unsubscribe);
+            if (r.state() == RunService.State.QUEUED || r.state() == RunService.State.RUNNING) {
+                client.sendEvent("progress", runs.event(r, "progress").toString());
+            } else {
+                unsubscribe.run();
+                client.sendEvent("done", runs.event(r, "done").toString());
+                client.close();
+            }
+        });
         a.post("/api/runs", this::submit);
         a.get("/api/runs", ctx -> {
             ArrayNode arr = om.createArrayNode();
@@ -92,6 +121,9 @@ public final class WebServer implements AutoCloseable {
 
     /** Host e Origin em toda requisicao; token nas rotas /api/*. */
     private void guard(Context ctx) {
+        ctx.header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'");
+        ctx.header("X-Content-Type-Options", "nosniff");
+        ctx.header("Referrer-Policy", "no-referrer");
         String host = ctx.header("Host");
         if (!allowedAuthority(host)) throw new ForbiddenResponse("Host nao permitido");
         String origin = ctx.header("Origin");
@@ -140,6 +172,13 @@ public final class WebServer implements AutoCloseable {
         }
     }
 
+    private static void asset(Context ctx, String name, String type) throws IOException {
+        try (InputStream in = WebServer.class.getResourceAsStream("/massa/web/" + name)) {
+            if (in == null) throw new NotFoundResponse(name);
+            ctx.contentType(type).result(in.readAllBytes());
+        }
+    }
+
     private void submit(Context ctx) throws IOException {
         UploadedFile input = ctx.uploadedFile("input");
         if (input == null) throw new BadRequestResponse("envie o arquivo no campo 'input'");
@@ -165,8 +204,10 @@ public final class WebServer implements AutoCloseable {
             Path bed = ctx.uploadedFile("bed") == null ? null : copy(ctx.uploadedFile("bed").content(), run.inputDir().resolve("regions.bed"));
             Path ped = ctx.uploadedFile("ped") == null ? null : copy(ctx.uploadedFile("ped").content(), run.inputDir().resolve("family.ped"));
             if (ped != null && type != InputType.VCF) throw new BadRequestResponse("PED so com VCF");
+            String cfgJson = ctx.formParam("config");
+            Path cfg = cfgJson == null || cfgJson.isBlank() ? null : WebConfig.writeYaml(cfgJson, run.dir().resolve("config.yaml"));
             runs.start(run, new RunService.Submission(type, build.label(), hpo, sources, online, displayName(input.filename()),
-                    in, bed, ped, null));
+                    in, bed, ped, cfg));
         } catch (IOException | RuntimeException e) {
             runs.release(run);
             throw e;

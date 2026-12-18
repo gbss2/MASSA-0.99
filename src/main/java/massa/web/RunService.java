@@ -185,8 +185,8 @@ public final class RunService implements AutoCloseable {
         return Optional.ofNullable(runs.get(id));
     }
 
-    /** Cancela (se ativa) e apaga o diretorio. */
-    public boolean delete(String id) throws IOException {
+    /** Cancela uma execucao ativa, mantendo o diretorio; false se nao existe. */
+    public boolean cancel(String id) {
         Run run = get(id).orElse(null);
         if (run == null) return false;
         if (run.state.active()) {
@@ -196,10 +196,17 @@ public final class RunService implements AutoCloseable {
                 f.cancel(true);
                 awaitQuietly(f);
             }
+            saveQuietly(run);
             publish(run, "done");
         }
-        runs.remove(id);
-        deleteTree(run.dir);
+        return true;
+    }
+
+    /** Cancela (se ativa) e apaga o diretorio. */
+    public boolean delete(String id) throws IOException {
+        if (!cancel(id)) return false;
+        Run run = runs.remove(id);
+        if (run != null) deleteTree(run.dir);
         return true;
     }
 
@@ -258,7 +265,7 @@ public final class RunService implements AutoCloseable {
         return o;
     }
 
-    ObjectNode event(Run r, String type) {
+    public ObjectNode event(Run r, String type) {
         ObjectNode o = om.createObjectNode();
         if (type.equals("done")) {
             o.put("status", r.state.name());

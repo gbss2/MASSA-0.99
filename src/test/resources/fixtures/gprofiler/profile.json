@@ -1,0 +1,9 @@
+{"result":[
+ {"native":"GO:0007268","name":"chemical synaptic transmission","source":"GO:BP","p_value":0.0021,"significant":true,
+  "term_size":40,"query_size":4,"intersection_size":3,"effective_domain_size":2000,
+  "intersections":[["IEA"],[],["TAS","IDA"],["IEA"]]},
+ {"native":"REAC:R-HSA-112316","name":"Neuronal System","source":"REAC","p_value":0.31,"significant":false,
+  "term_size":300,"query_size":4,"intersection_size":1,"effective_domain_size":2000,
+  "intersections":[[],[],[],["TAS"]]}
+],
+"meta":{"query_metadata":{"organism":"hsapiens"},"version":"sintetico"}}

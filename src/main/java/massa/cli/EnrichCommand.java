@@ -31,9 +31,16 @@ public final class EnrichCommand implements Callable<Integer> {
     @Option(names = "--universe", description = "um gene por linha (ex.: genes do painel ou do BED); substitui o do HGNC")
     Path universeFile;
     @Option(names = "--top", defaultValue = "20") int top;
+    @Option(names = "--gprofiler", description = "consulta tambem o g:Profiler (envia a lista de genes e o universo; exige --allow-online)")
+    boolean gprofiler;
+    @Option(names = "--allow-online", description = "permite enviar a lista de genes a um servico externo") boolean allowOnline;
 
     @Override
     public Integer call() throws Exception {
+        if (gprofiler && !allowOnline) {
+            System.err.println("--gprofiler envia a lista de genes ao g:Profiler. Use tambem --allow-online.");
+            return 2;
+        }
         if (hgnc == null && universeFile == null) {
             System.err.println("Informe --hgnc (universo = genes codificantes) ou --universe (ex.: genes do painel).");
             return 2;
@@ -56,7 +63,14 @@ public final class EnrichCommand implements Callable<Integer> {
         }
         try (MassaStore store = MassaStore.open(db)) {
             String runId = StoredVariants.checkRunId(run);
-            List<EnrichmentResult> res = new OraEngine().run(Enrichment.genesOfRun(store, runId), universe, sets);
+            Set<String> genes = Enrichment.genesOfRun(store, runId);
+            List<EnrichmentResult> res = new ArrayList<>(new OraEngine().run(genes, universe, sets));
+            if (gprofiler) {
+                massa.source.HttpGateway http = new massa.source.HttpGateway(massa.source.HttpGateway.defaults(),
+                        new massa.source.HostPolicy(1, 1, java.time.Duration.ofSeconds(60)));
+                res.addAll(new massa.enrich.GProfilerClient(http).profile(genes, universe));
+                System.err.println("g:Profiler recebeu " + genes.size() + " genes e o universo de " + universe.size());
+            }
             Enrichment.save(store, runId, res);
             System.err.println(OraEngine.GENE_LENGTH_WARNING);
             System.out.println("colecao\ttermo\tdescricao\tk\tK\tn\tN\trazao\tp\tq\tgenes");

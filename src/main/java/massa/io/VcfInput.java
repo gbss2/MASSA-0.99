@@ -40,9 +40,15 @@ public final class VcfInput implements VariantInput {
     private final GenomeBuild build;
     private final VariantNormalizer normalizer;
     private final String sample;
+    private final List<String> pedSamples;
     private final InputStats stats = new InputStats();
 
     public VcfInput(Path file, GenomeBuild declaredOrNull, VariantNormalizer n, String sampleOrNull) {
+        this(file, declaredOrNull, n, sampleOrNull, List.of());
+    }
+
+    /** pedSamples: amostras do pedigree cujos genotipos (GT, DP, GQ) sao guardados na tabela genotype. */
+    public VcfInput(Path file, GenomeBuild declaredOrNull, VariantNormalizer n, String sampleOrNull, List<String> pedSamples) {
         this.file = file;
         this.reader = open(file);
         try {
@@ -54,6 +60,12 @@ public final class VcfInput implements VariantInput {
             }
             this.sample = sampleOrNull != null ? sampleOrNull
                     : (h.getGenotypeSamples().isEmpty() ? null : h.getGenotypeSamples().get(0));
+            for (String s : pedSamples) {
+                if (!h.getGenotypeSamples().contains(s)) {
+                    throw new IllegalArgumentException("Amostra do pedigree '" + s + "' nao existe em " + file.getFileName());
+                }
+            }
+            this.pedSamples = List.copyOf(pedSamples);
         } catch (RuntimeException e) {
             reader.close();
             throw e;
@@ -195,7 +207,13 @@ public final class VcfInput implements VariantInput {
                 continue;
             }
             stats.rows++;
-            out.add(new VariantRow(k, id, filter, qual, genotype(vc, g, i + 1)));
+            List<massa.store.SampleCall> calls = new java.util.ArrayList<>();
+            for (String s : pedSamples) {
+                Genotype pg = vc.getGenotype(s);
+                calls.add(new massa.store.SampleCall(s, genotype(vc, pg, i + 1),
+                        pg != null && pg.hasDP() ? pg.getDP() : null, pg != null && pg.hasGQ() ? pg.getGQ() : null));
+            }
+            out.add(new VariantRow(k, id, filter, qual, genotype(vc, g, i + 1), calls));
         }
     }
 

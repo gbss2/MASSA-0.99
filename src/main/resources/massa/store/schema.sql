@@ -68,3 +68,7 @@ CREATE TABLE IF NOT EXISTS ranking (
   run_id VARCHAR NOT NULL, vkey VARCHAR NOT NULL, rank INTEGER, score DOUBLE,
   components_json VARCHAR, missing_json VARCHAR, PRIMARY KEY (run_id, vkey)
 );
+CREATE TABLE IF NOT EXISTS genotype (
+  run_id VARCHAR NOT NULL, vkey VARCHAR NOT NULL, sample VARCHAR NOT NULL, gt VARCHAR, dp INTEGER, gq INTEGER,
+  PRIMARY KEY (run_id, vkey, sample)
+);

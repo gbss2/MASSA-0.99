@@ -42,6 +42,9 @@ public final class MassaStore implements AutoCloseable {
                         + " qual DOUBLE, genotype VARCHAR)");
                 st.execute("CREATE TABLE IF NOT EXISTS _stage_annotation (seq BIGINT, run_id VARCHAR, vkey VARCHAR,"
                         + " source_name VARCHAR, field VARCHAR, status VARCHAR, value VARCHAR)");
+                st.execute("CREATE TABLE IF NOT EXISTS _stage_genotype (seq BIGINT, run_id VARCHAR, vkey VARCHAR,"
+                        + " sample VARCHAR, gt VARCHAR, dp INTEGER, gq INTEGER)");
+                st.execute("DELETE FROM _stage_genotype");
                 st.execute("DELETE FROM _stage_variant");
                 st.execute("DELETE FROM _stage_annotation");
             }
@@ -126,6 +129,25 @@ public final class MassaStore implements AutoCloseable {
         moveFromStage("INSERT OR IGNORE INTO variant SELECT run_id, vkey, chrom, pos, ref, alt, input_id, filter, qual,"
                 + " genotype FROM (SELECT DISTINCT ON (vkey) * FROM _stage_variant ORDER BY vkey, seq)",
                 "_stage_variant");
+        if (rows.stream().noneMatch(r -> !r.calls().isEmpty())) return;
+        try (DuckDBAppender ap = ((DuckDBConnection) conn).createAppender(DuckDBConnection.DEFAULT_SCHEMA, "_stage_genotype")) {
+            long seq = 0;
+            for (VariantRow r : rows) {
+                for (SampleCall c : r.calls()) {
+                    ap.beginRow();
+                    ap.append(seq++);
+                    ap.append(runId);
+                    ap.append(r.key().toString());
+                    ap.append(c.sample());
+                    ap.append(c.gt());
+                    if (c.dp() == null) ap.append((String) null); else ap.append(c.dp().intValue());
+                    if (c.gq() == null) ap.append((String) null); else ap.append(c.gq().intValue());
+                    ap.endRow();
+                }
+            }
+        }
+        moveFromStage("INSERT OR IGNORE INTO genotype SELECT run_id, vkey, sample, gt, dp, gq FROM"
+                + " (SELECT DISTINCT ON (vkey, sample) * FROM _stage_genotype ORDER BY vkey, sample, seq)", "_stage_genotype");
     }
 
     /** Anotacao repetida substitui a anterior (vale a ultima). value so e gravado para PRESENT. */

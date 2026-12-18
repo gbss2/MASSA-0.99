@@ -1,0 +1,1658 @@
+{
+  "status": "success",
+  "data": [
+    {
+      "id": 1451905420,
+      "accessionId": "PA166280001",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA10390",
+          "name": "sulfonamides, urea derivatives"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1451245600,
+      "accessionId": "PA166221861",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA10888",
+          "name": "clobazam"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1451245620,
+      "accessionId": "PA166221881",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA10888",
+          "name": "clobazam"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1184753976,
+      "accessionId": "PA166136037",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449053",
+          "name": "clopidogrel"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1448100296,
+      "accessionId": "PA166158962",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451906",
+          "name": "warfarin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1451289620,
+      "accessionId": "PA166226321",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451906",
+          "name": "warfarin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183629403,
+      "accessionId": "PA166135218",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA10075",
+          "name": "esomeprazole"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 655386913,
+      "accessionId": "PA166134362",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449053",
+          "name": "clopidogrel"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1451229400,
+      "accessionId": "PA166219821",
+      "levelOfEvidence": {
+        "term": "4"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450401",
+          "name": "methadone"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1451253200,
+      "accessionId": "PA166222321",
+      "levelOfEvidence": {
+        "term": "4"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451866",
+          "name": "venlafaxine"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 655387767,
+      "accessionId": "PA166134389",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450373",
+          "name": "mephenytoin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1449718265,
+      "accessionId": "PA166180300",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449165",
+          "name": "cyclophosphamide"
+        },
+        {
+          "id": "PA449412",
+          "name": "doxorubicin"
+        },
+        {
+          "id": "PA128406956",
+          "name": "fluorouracil"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 981202551,
+      "accessionId": "PA166134507",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449165",
+          "name": "cyclophosphamide"
+        },
+        {
+          "id": "PA449412",
+          "name": "doxorubicin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1450935856,
+      "accessionId": "PA166186120",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450373",
+          "name": "mephenytoin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1184654143,
+      "accessionId": "PA166135561",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450373",
+          "name": "mephenytoin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1450935832,
+      "accessionId": "PA166186116",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450373",
+          "name": "mephenytoin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1450935850,
+      "accessionId": "PA166186119",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450373",
+          "name": "mephenytoin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1448122847,
+      "accessionId": "PA166159564",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451906",
+          "name": "warfarin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183615450,
+      "accessionId": "PA166135129",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451578",
+          "name": "tacrolimus"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183629373,
+      "accessionId": "PA166135217",
+      "levelOfEvidence": {
+        "term": "2A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451216",
+          "name": "rabeprazole"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 982040598,
+      "accessionId": "PA166134752",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA154410481",
+          "name": "prasugrel"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1449169546,
+      "accessionId": "PA166177455",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449053",
+          "name": "clopidogrel"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 655387745,
+      "accessionId": "PA166134386",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450373",
+          "name": "mephenytoin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183688999,
+      "accessionId": "PA166135325",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449283",
+          "name": "diazepam"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1444703063,
+      "accessionId": "PA166136298",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451866",
+          "name": "venlafaxine"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1444700796,
+      "accessionId": "PA166136284",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450616",
+          "name": "nevirapine"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183619004,
+      "accessionId": "PA166135169",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451333",
+          "name": "sertraline"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1447983177,
+      "accessionId": "PA166153066",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450373",
+          "name": "mephenytoin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1449718271,
+      "accessionId": "PA166180301",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449165",
+          "name": "cyclophosphamide"
+        },
+        {
+          "id": "PA449412",
+          "name": "doxorubicin"
+        },
+        {
+          "id": "PA128406956",
+          "name": "fluorouracil"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1184754040,
+      "accessionId": "PA166135570",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450704",
+          "name": "omeprazole"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1447962874,
+      "accessionId": "PA166152800",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450606",
+          "name": "nelfinavir"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 981202562,
+      "accessionId": "PA166134508",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449165",
+          "name": "cyclophosphamide"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1184754281,
+      "accessionId": "PA166135571",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450374",
+          "name": "methylphenobarbital"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1444703076,
+      "accessionId": "PA166135765",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA166014703",
+          "name": "etravirine"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183624570,
+      "accessionId": "PA166135212",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451216",
+          "name": "rabeprazole"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183617854,
+      "accessionId": "PA166135159",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449409",
+          "name": "doxepin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183617714,
+      "accessionId": "PA166135154",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA448385",
+          "name": "amitriptyline"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183680463,
+      "accessionId": "PA166135295",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA10075",
+          "name": "esomeprazole"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1444700788,
+      "accessionId": "PA166135744",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA154410481",
+          "name": "prasugrel"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1451282340,
+      "accessionId": "PA166225621",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449053",
+          "name": "clopidogrel"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183615435,
+      "accessionId": "PA166135128",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451578",
+          "name": "tacrolimus"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1444842040,
+      "accessionId": "PA166135866",
+      "levelOfEvidence": {
+        "term": "4"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA448809",
+          "name": "carisoprodol"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1450932250,
+      "accessionId": "PA166185675",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA164784021",
+          "name": "ethambutol"
+        },
+        {
+          "id": "PA450112",
+          "name": "isoniazid"
+        },
+        {
+          "id": "PA451182",
+          "name": "pyrazinamide"
+        },
+        {
+          "id": "PA451250",
+          "name": "rifampin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1444680145,
+      "accessionId": "PA166136234",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA448691",
+          "name": "busulfan"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183682421,
+      "accessionId": "PA166135315",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451866",
+          "name": "venlafaxine"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183620386,
+      "accessionId": "PA166135184",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449015",
+          "name": "citalopram"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1451282840,
+      "accessionId": "PA166225681",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449015",
+          "name": "citalopram"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1451716760,
+      "accessionId": "PA166266461",
+      "levelOfEvidence": {
+        "term": "4"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449015",
+          "name": "citalopram"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1450935844,
+      "accessionId": "PA166186118",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450373",
+          "name": "mephenytoin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1184987411,
+      "accessionId": "PA166135603",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA448687",
+          "name": "bupropion"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1449751564,
+      "accessionId": "PA166180942",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA166180939",
+          "name": "phenazepam"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183693382,
+      "accessionId": "PA166135342",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA166114460",
+          "name": "icotinib"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1447991104,
+      "accessionId": "PA166153497",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA166153491",
+          "name": "brivaracetam"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1444695653,
+      "accessionId": "PA166136260",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450373",
+          "name": "mephenytoin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1451282440,
+      "accessionId": "PA166225641",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449053",
+          "name": "clopidogrel"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183616699,
+      "accessionId": "PA166135139",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449048",
+          "name": "clomipramine"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183630036,
+      "accessionId": "PA166135227",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450704",
+          "name": "omeprazole"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183624491,
+      "accessionId": "PA166135209",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450774",
+          "name": "pantoprazole"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183629796,
+      "accessionId": "PA166135224",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450180",
+          "name": "lansoprazole"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183630065,
+      "accessionId": "PA166135229",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450704",
+          "name": "omeprazole"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1043858794,
+      "accessionId": "PA166134797",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449053",
+          "name": "clopidogrel"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183624499,
+      "accessionId": "PA166135210",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450774",
+          "name": "pantoprazole"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183689217,
+      "accessionId": "PA166135328",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA10233",
+          "name": "voriconazole"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1451282740,
+      "accessionId": "PA166225661",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA10074",
+          "name": "escitalopram"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183617103,
+      "accessionId": "PA166135142",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA449969",
+          "name": "imipramine"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1450806874,
+      "accessionId": "PA166183462",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450180",
+          "name": "lansoprazole"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1447813554,
+      "accessionId": "PA166136494",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451581",
+          "name": "tamoxifen"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1448615589,
+      "accessionId": "PA166163682",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450947",
+          "name": "phenytoin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1450935838,
+      "accessionId": "PA166186117",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA450373",
+          "name": "mephenytoin"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1448265356,
+      "accessionId": "PA166160677",
+      "levelOfEvidence": {
+        "term": "4"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451846",
+          "name": "valproic acid"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1448573512,
+      "accessionId": "PA166162607",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA131887008",
+          "name": "3,4-methylenedioxymethamphetamine"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1448573523,
+      "accessionId": "PA166162608",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA131887008",
+          "name": "3,4-methylenedioxymethamphetamine"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1451132040,
+      "accessionId": "PA166203881",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451123",
+          "name": "progesterone"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1451139061,
+      "accessionId": "PA166206521",
+      "levelOfEvidence": {
+        "term": "3"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA166128206",
+          "name": "dipyrone"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1451137080,
+      "accessionId": "PA166205541",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA166110257",
+          "name": "dexlansoprazole"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1183621987,
+      "accessionId": "PA166135192",
+      "levelOfEvidence": {
+        "term": "1A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA451791",
+          "name": "trimipramine"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    },
+    {
+      "id": 1444695339,
+      "accessionId": "PA166136259",
+      "levelOfEvidence": {
+        "term": "2A"
+      },
+      "relatedChemicals": [
+        {
+          "id": "PA10888",
+          "name": "clobazam"
+        },
+        {
+          "id": "PA166169929",
+          "name": "norclobazam"
+        }
+      ],
+      "location": {
+        "genes": [
+          {
+            "id": "PA124",
+            "symbol": "CYP2C19"
+          }
+        ]
+      }
+    }
+  ]
+}

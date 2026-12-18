@@ -1,0 +1,11 @@
+{"version":"6.9","hitCount":3,"request":{"queryString":"GENE_PROTEIN:APOE AND \"p.Cys130Arg\"","resultType":"core","pageSize":10},
+ "resultList":{"result":[
+  {"id":"90000001","source":"MED","pmid":"90000001","title":"Sintetico: APOE Cys130Arg e risco de doenca de Alzheimer.",
+   "pubYear":"2020","journalInfo":{"journal":{"title":"Revista Sintetica de Genetica"}},
+   "abstractText":"Resumo sintetico para testes. Portadores de APOE p.Cys130Arg (alelo e4) apresentaram risco aumentado de doenca de Alzheimer."},
+  {"id":"90000002","source":"MED","pmid":"90000002","title":"Sintetico: metabolismo de lipoproteinas.",
+   "pubYear":"2019","journalInfo":{"journal":{"title":"Revista Sintetica de Lipidios"}},
+   "abstractText":"Resumo sintetico para testes sobre colesterol plasmatico, sem citar o gene nem a alteracao."},
+  {"id":"90000003","source":"MED","pmid":"90000003","title":"Sintetico: artigo sem resumo.","pubYear":"2018"},
+  {"id":"PPR1","source":"PPR","title":"Sintetico: preprint sem PMID.","abstractText":"APOE Cys130Arg em preprint."}
+ ]}}

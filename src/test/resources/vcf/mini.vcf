@@ -1,0 +1,16 @@
+##fileformat=VCFv4.2
+##reference=GRCh38
+##contig=<ID=1,length=248956422>
+##FILTER=<ID=LowQual,Description="baixa qualidade">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	S1
+1	1	.	G	T	10	LowQual	.	GT	0/1
+1	2	rs1	G	A	50	PASS	.	GT	0/1
+1	3	.	G	*	50	PASS	.	GT	0/1
+1	4	.	C	T,G	50	PASS	.	GT	1/2
+1	5	.	A	AT	50	PASS	.	GT	1|1
+1	6	.	C	<DEL>	50	PASS	.	GT	0/1
+1	8	.	CAC	C	50	PASS	.	GT	0/1
+1	12	.	GG	AT	50	PASS	.	GT	0/1
+chr1	14	.	G	C	50	PASS	.	GT	./.
+GL000219.1	1	.	A	G	50	PASS	.	GT	0/1

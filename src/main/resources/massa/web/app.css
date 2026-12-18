@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: #1d1d1f; background: #fafafa; }
+header.aviso { position: sticky; top: 0; z-index: 10; background: #fff3cd; color: #5c4400; padding: 8px 16px;
+  border-bottom: 1px solid #e0c97a; font-weight: 600; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 16px; background: #fff; border-bottom: 1px solid #ddd; }
+nav button { border: 1px solid #ccc; background: #f4f4f4; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+nav button.ativa { background: #2b5c8a; color: #fff; border-color: #2b5c8a; }
+main { padding: 16px; max-width: 1200px; }
+label { display: block; margin: 10px 0; }
+label.caixa small { display: block; color: #666; margin-left: 24px; }
+input[type=text], input[type=number], select { padding: 4px 6px; min-width: 240px; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid #ddd; padding: 4px 8px; text-align: left; font-size: 14px; }
+th.ordenavel { cursor: pointer; }
+tr.clicavel { cursor: pointer; }
+tr.clicavel:hover { background: #eef4fa; }
+.erro { color: #a00; }
+#prog-etapas li { margin: 4px 0; list-style: none; }
+.barra { display: inline-block; width: 240px; height: 10px; background: #e5e5e5; border-radius: 5px; vertical-align: middle;
+  margin-left: 8px; overflow: hidden; }
+.barra > span { display: block; height: 100%; width: 0; background: #2b5c8a; }
+.legenda { color: #555; font-size: 13px; margin-top: 8px; }
+.painel { background: #fff; border: 1px solid #ccc; padding: 12px; margin-top: 12px; }
+.filtros label { display: inline-block; margin-right: 12px; }
+fieldset { border: 1px solid #ddd; margin: 10px 0; }

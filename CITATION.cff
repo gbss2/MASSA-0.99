@@ -1,0 +1,19 @@
+# Metadados de citacao do MASSA (formato Citation File Format 1.2.0).
+# PENDENTE (H-7): a lista de autores precisa ser preenchida pelo responsavel
+# do projeto. Nenhum autor ou DOI foi inventado aqui; troque a entrada
+# abaixo pelos nomes reais (family-names, given-names, orcid) antes de publicar.
+cff-version: 1.2.0
+message: "Se usar o MASSA em um trabalho, cite-o com os metadados deste arquivo."
+title: "MASSA"
+abstract: "Anotador e priorizador de variantes genéticas (SNVs e indels) para pesquisa."
+type: software
+version: 1.0.0
+license: Apache-2.0
+repository-code: "https://github.com/gbss2/MASSA-0.99"
+authors:
+  - name: "A definir pelo responsável do projeto (pendência H-7)"
+keywords:
+  - bioinformatics
+  - variant annotation
+  - ACMG
+  - VCF

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MASSA</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="aviso" role="note">MASSA - somente para pesquisa; nao validado para uso diagnostico.</header>
+  <nav>
+    <button type="button" data-tela="nova" class="ativa">Nova análise</button>
+    <button type="button" data-tela="config">Configuração</button>
+    <button type="button" data-tela="progresso">Progresso</button>
+    <button type="button" data-tela="variantes">Variantes</button>
+    <button type="button" data-tela="enriquecimento">Enriquecimento</button>
+    <button type="button" data-tela="historico">Histórico</button>
+  </nav>
+  <main>
+    <section id="tela-nova" class="tela">
+      <h1>Nova análise</h1>
+      <form id="form-nova">
+        <label>Tipo de entrada
+          <select name="input_type">
+            <option value="vcf">VCF (.vcf, .vcf.gz)</option>
+            <option value="tsv">TSV/CSV (chrom, pos, ref, alt)</option>
+            <option value="rs">Lista de rsIDs</option>
+          </select>
+        </label>
+        <label>Arquivo <input type="file" name="input" required></label>
+        <label>Build do genoma
+          <select name="assembly" required>
+            <option value="" selected disabled>escolha</option>
+            <option value="GRCh38">GRCh38</option>
+            <option value="GRCh37">GRCh37</option>
+          </select>
+        </label>
+        <label>Regiões (BED, opcional) <input type="file" name="bed"></label>
+        <label>Família (PED, opcional; só com VCF) <input type="file" name="ped"></label>
+        <label>Termos HPO (separados por vírgula) <input type="text" name="hpo" placeholder="HP:0001250, HP:0001263"></label>
+        <details id="curadoria">
+          <summary>Sugerir termos HPO a partir de texto (só com modelo local)</summary>
+          <label>Descrição clínica <textarea id="texto-clinico" rows="4" maxlength="20000"></textarea></label>
+          <button type="button" id="btn-curar">Sugerir termos</button>
+          <p class="legenda">O texto vai só ao modelo local configurado e não é gravado. Confirme cada termo antes de usar.</p>
+          <ul id="lista-curadoria"></ul>
+          <button type="button" id="btn-usar-termos" hidden>Usar termos marcados</button>
+        </details>
+        <label class="caixa"><input type="checkbox" name="allow_online"> Permitir consultas online
+          <small>envia coordenadas das variantes a serviços externos</small></label>
+        <p>Fontes e limites vêm da tela Configuração.</p>
+        <button type="submit">Iniciar</button>
+        <p id="nova-erro" class="erro" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="tela-config" class="tela" hidden>
+      <h1>Configuração</h1>
+      <h2>Fontes</h2>
+      <table id="tabela-fontes">
+        <thead><tr><th>Usar</th><th>Fonte</th><th>Versão</th><th>Instalada</th><th>Licença</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <h2>Filtros e score</h2>
+      <label>Frequência alélica máxima (max_af) <input type="number" id="cfg-max-af" min="0" max="1" step="0.0001"></label>
+      <fieldset id="cfg-impactos"><legend>Impactos mantidos</legend></fieldset>
+      <fieldset id="cfg-pesos"><legend>Pesos do score</legend></fieldset>
+    </section>
+
+    <section id="tela-progresso" class="tela" hidden>
+      <h1>Progresso</h1>
+      <p id="prog-execucao">Nenhuma execução acompanhada.</p>
+      <ol id="prog-etapas"></ol>
+      <p>Variantes processadas: <span id="prog-variantes">0</span></p>
+      <p>Erros por fonte: <span id="prog-erros">nenhum</span></p>
+      <p>Estado: <span id="prog-estado">-</span></p>
+      <button type="button" id="prog-cancelar" disabled>Cancelar</button>
+    </section>
+
+    <section id="tela-variantes" class="tela" hidden>
+      <h1>Variantes</h1>
+      <p id="var-execucao">Disponível após uma execução concluída.</p>
+      <form id="var-filtros" class="filtros">
+        <label>Gene <input type="text" name="gene" size="10"></label>
+        <label>Score mínimo <input type="number" name="min_score" min="0" max="1" step="0.05"></label>
+        <label>Classe sugerida
+          <select name="class">
+            <option value="">todas</option>
+            <option>Pathogenic</option><option>Likely pathogenic</option><option>Uncertain significance</option>
+            <option>Likely benign</option><option>Benign</option>
+          </select>
+        </label>
+        <label>Filtros <select name="passed"><option value="true">aprovadas</option><option value="">todas</option>
+          <option value="false">reprovadas</option></select></label>
+        <button type="submit">Aplicar</button>
+      </form>
+      <table id="tabela-variantes"><thead></thead><tbody></tbody></table>
+      <p id="var-paginas"><button type="button" id="var-anterior">Anterior</button> <span id="var-pagina"></span>
+        <button type="button" id="var-proxima">Próxima</button></p>
+      <p class="legenda">Legenda: — ausente na fonte; n/c não consultado; erro falha ao consultar a fonte.
+        A classe é uma sugestão do motor de regras e não substitui a classificação por especialista.</p>
+      <p id="var-exportar">Baixar:
+        <button type="button" data-formato="tsv">TSV</button>
+        <button type="button" data-formato="html">HTML</button>
+        <button type="button" data-formato="vcf">VCF</button>
+        <button type="button" data-formato="jsonl">JSONL</button>
+        <button type="button" data-formato="parquet">Parquet</button></p>
+      <div id="var-detalhe" class="painel" hidden></div>
+      <div id="igv" class="painel" hidden></div>
+    </section>
+
+    <section id="tela-enriquecimento" class="tela" hidden>
+      <h1>Enriquecimento</h1>
+      <p id="enr-execucao">Disponível após uma execução concluída.</p>
+      <p class="legenda">Listas derivadas de variantes favorecem genes longos; interprete com cautela.</p>
+      <div id="enr-grafico"></div>
+      <table id="tabela-enr"><thead></thead><tbody></tbody></table>
+    </section>
+
+    <section id="tela-historico" class="tela" hidden>
+      <h1>Histórico</h1>
+      <p>Execuções deste servidor.</p>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

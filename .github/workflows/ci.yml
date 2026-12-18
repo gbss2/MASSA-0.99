@@ -1,0 +1,13 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - run: ./mvnw -q -B verify
+      - name: testes lentos com heap de 256 MB
+        run: ./mvnw -q -B surefire:test -Dmassa.test.excludedGroups=none -Dgroups=slow -DargLine=-Xmx256m

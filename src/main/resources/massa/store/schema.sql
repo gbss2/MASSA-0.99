@@ -55,3 +55,12 @@ CREATE TABLE IF NOT EXISTS filter_result (
   failed_filter VARCHAR,
   PRIMARY KEY (run_id, vkey)
 );
+CREATE TABLE IF NOT EXISTS evidence (
+  run_id VARCHAR NOT NULL, vkey VARCHAR NOT NULL, code VARCHAR NOT NULL, pathogenic BOOLEAN,
+  strength VARCHAR, state VARCHAR, points INTEGER, rationale VARCHAR, source_ids VARCHAR,
+  PRIMARY KEY (run_id, vkey, code)
+);
+CREATE TABLE IF NOT EXISTS classification (
+  run_id VARCHAR NOT NULL, vkey VARCHAR NOT NULL, points INTEGER,
+  label VARCHAR, disclaimer VARCHAR NOT NULL, PRIMARY KEY (run_id, vkey)
+);

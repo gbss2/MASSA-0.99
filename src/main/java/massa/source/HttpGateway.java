@@ -75,6 +75,14 @@ public final class HttpGateway implements HttpFetcher {
     }
 
     @Override
+    public String postJson(URI uri, String body, Map<String, String> headers) throws IOException, InterruptedException {
+        HttpRequest.Builder b = HttpRequest.newBuilder(uri).header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body));
+        headers.forEach(b::header);
+        return send(uri, b);
+    }
+
+    @Override
     public String postForm(URI uri, String body) throws IOException, InterruptedException {
         return send(uri, HttpRequest.newBuilder(uri).header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(body)));

@@ -10,3 +10,13 @@ acmg:
 ranking:
   # pesos do score composto (R-15); componente ausente sai da soma e os demais sao renormalizados
   weights: { rarity: 0.20, impact: 0.25, predictor: 0.20, acmg: 0.25, phenotype: 0.10 }
+llm:
+  # Agentes de IA (M7). Desligados por padrao; com enabled=false todo comando de agente sai com codigo 2.
+  # base_url aponta para um servidor local compativel com a API OpenAI (rota /chat/completions; NV por servidor).
+  enabled: false
+  base_url: "http://127.0.0.1:11434/v1"
+  model: ""
+  # nome da variavel de ambiente com a chave (nunca a chave em si)
+  api_key_env: "MASSA_LLM_API_KEY"
+  max_tokens: 1024
+  timeout_seconds: 300

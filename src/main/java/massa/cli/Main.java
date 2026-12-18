@@ -37,7 +37,8 @@ public final class Main implements Runnable {
             System.err.println("erro: " + ex.getMessage());
             if (ex instanceof massa.source.SourceRegistry.NotInstalledException
                     || ex instanceof massa.data.DataManager.ManualDownloadException) return NOT_INSTALLED;
-            if (ex instanceof IllegalArgumentException || ex instanceof java.nio.file.NoSuchFileException) return USAGE;
+            if (ex instanceof IllegalArgumentException || ex instanceof java.nio.file.NoSuchFileException
+                    || ex instanceof massa.llm.LlmConfig.DisabledException) return USAGE;
             org.slf4j.LoggerFactory.getLogger(Main.class).error("erro inesperado", ex);
             return UNEXPECTED;
         });

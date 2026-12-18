@@ -77,3 +77,9 @@ CREATE TABLE IF NOT EXISTS enrichment (
   k INTEGER, big_k INTEGER, n INTEGER, big_n INTEGER, ratio DOUBLE, p DOUBLE, q DOUBLE, genes VARCHAR,
   PRIMARY KEY (run_id, collection, term_id)
 );
+CREATE TABLE IF NOT EXISTS llm_audit (
+  created_at TIMESTAMP NOT NULL, agent VARCHAR NOT NULL, run_id VARCHAR, vkey VARCHAR, model_id VARCHAR NOT NULL,
+  is_local BOOLEAN NOT NULL, prompt_sha256 VARCHAR NOT NULL, prompt_chars INTEGER NOT NULL, prompt_text VARCHAR,
+  response_text VARCHAR, input_tokens INTEGER, output_tokens INTEGER, millis BIGINT, accepted BOOLEAN NOT NULL,
+  reject_reason VARCHAR
+);

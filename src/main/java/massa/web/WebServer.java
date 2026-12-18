@@ -49,6 +49,18 @@ public final class WebServer implements AutoCloseable {
     private Javalin app;
     private int port;
 
+    private java.util.function.Supplier<massa.llm.LlmClient> llmFactory = () -> {
+        try {
+            return massa.llm.LlmConfig.from(massa.config.MassaConfig.load(null)).client(System::getenv);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    };
+    private final Object auditLock = new Object();
+
+    /** Troca a fabrica do modelo (testes). */
+    void llmFactory(java.util.function.Supplier<massa.llm.LlmClient> f) { this.llmFactory = f; }
+
     public WebServer(RunService runs, String token) {
         if (token == null || !token.matches("[0-9a-f]{32}")) throw new IllegalArgumentException("token deve ter 32 hexadecimais");
         this.runs = runs;
@@ -166,6 +178,7 @@ public final class WebServer implements AutoCloseable {
         a.get("/api/info", ctx -> ctx.json(Map.of("fasta", runs.fastaOrNull() != null,
                 "igv", WebServer.class.getResource("/massa/web/vendor/igv.min.js") != null)));
         a.get("/vendor/igv.min.js", ctx -> asset(ctx, "vendor/igv.min.js", "text/javascript; charset=utf-8"));
+        a.post("/api/hpo/curate", this::curateHpo);
         a.get("/api/sources", ctx -> {
             String asm = ctx.queryParam("assembly");
             ctx.json(runs.sources(asm == null || asm.isBlank() ? GenomeBuild.GRCH38 : GenomeBuild.parse(asm)));
@@ -318,6 +331,43 @@ public final class WebServer implements AutoCloseable {
             throw e;
         }
         ctx.status(201).json(runs.json(run));
+    }
+
+    /** Proposta de termos HPO a partir de texto clinico; so com modelo local e nada e gravado alem da auditoria. */
+    private void curateHpo(Context ctx) throws Exception {
+        var body = new ObjectMapper().readTree(ctx.body());
+        String text = body.path("text").asText("");
+        if (text.isBlank() || text.length() > 20_000) throw new BadRequestResponse("texto vazio ou com mais de 20000 caracteres");
+        GenomeBuild build = GenomeBuild.parse(body.path("assembly").asText(""));
+        Path obo = runs.dataDir().resolve("hpo").resolve(build.label()).resolve("hp.obo");
+        if (!Files.isRegularFile(obo)) throw new ConflictResponse("ontologia HPO nao instalada para " + build.label());
+        massa.llm.LlmClient client;
+        try {
+            client = llmFactory.get();
+        } catch (massa.llm.LlmConfig.DisabledException e) {
+            throw new ConflictResponse(e.getMessage());
+        }
+        if (!client.isLocal()) throw new ForbiddenResponse(massa.llm.agent.HpoCurationAgent.LOCAL_ONLY);
+        var ontology = massa.prioritize.hpo.HpoOntology.read(obo);
+        var guarded = new massa.llm.GuardedLlmClient(client, new massa.llm.PayloadGuard(g -> false, h -> false, List.of(), List.of()));
+        massa.llm.agent.HpoCurationAgent.Result r;
+        synchronized (auditLock) {
+            try (MassaStore store = MassaStore.open(runs.workDir().resolve("llm-audit.duckdb"))) {
+                r = new massa.llm.agent.HpoCurationAgent(guarded, new massa.llm.LlmAudit(store), ontology, 1024).propose(null, text);
+            }
+        }
+        var om = new ObjectMapper();
+        var out = om.createObjectNode();
+        out.put("accepted", r.accepted());
+        if (r.rejectReason() != null) out.put("reject_reason", r.rejectReason());
+        out.put("discarded", r.discarded());
+        for (var lst : List.of(Map.entry("terms", r.terms()), Map.entry("negated", r.negated()))) {
+            ArrayNode arr = out.putArray(lst.getKey());
+            for (var t : lst.getValue()) {
+                arr.addObject().put("hpo_id", t.hpoId()).put("label", t.label()).put("evidence_span", t.evidenceSpan());
+            }
+        }
+        ctx.json(out);
     }
 
     private RunService.Run run(Context ctx) {

@@ -484,3 +484,37 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('prog-cancelar').addEventListener('click', cancelar);
   montarEtapas();
 });
+
+// ---------- Curadoria de fenotipo (proposta; o usuario confirma) ----------
+async function curarHpo() {
+  const asm = document.querySelector('#form-nova [name=assembly]').value;
+  if (!asm) throw new Error('Escolha o build do genoma antes de sugerir termos.');
+  const texto = document.getElementById('texto-clinico').value;
+  const r = await api('/api/hpo/curate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ assembly: asm, text: texto }) });
+  const ul = document.getElementById('lista-curadoria');
+  limpar(ul);
+  if (!r.accepted) { ul.appendChild(el('li', null, 'Resposta do modelo rejeitada: ' + r.reject_reason)); return; }
+  for (const t of r.terms) {
+    const li = el('li');
+    const cx = el('input', { type: 'checkbox', value: t.hpo_id });
+    li.appendChild(cx);
+    li.appendChild(document.createTextNode(' ' + t.hpo_id + ' ' + t.label + ' — "' + t.evidence_span + '"'));
+    ul.appendChild(li);
+  }
+  for (const t of r.negated) ul.appendChild(el('li', { class: 'legenda' }, 'Negado (não usado): ' + t.hpo_id + ' ' + t.label));
+  if (r.discarded) ul.appendChild(el('li', { class: 'legenda' }, r.discarded + ' sugestão(ões) descartada(s) pela validação.'));
+  document.getElementById('btn-usar-termos').hidden = r.terms.length === 0;
+}
+
+function usarTermos() {
+  const campo = document.querySelector('#form-nova [name=hpo]');
+  const atuais = campo.value.split(',').map(x => x.trim()).filter(Boolean);
+  for (const cx of document.querySelectorAll('#lista-curadoria input[type=checkbox]:checked')) {
+    if (!atuais.includes(cx.value)) atuais.push(cx.value);
+  }
+  campo.value = atuais.join(', ');
+}
+
+document.getElementById('btn-curar').addEventListener('click', () => curarHpo().catch(erroGeral));
+document.getElementById('btn-usar-termos').addEventListener('click', usarTermos);

@@ -113,6 +113,10 @@ public final class RunService implements AutoCloseable {
 
     public Path fastaOrNull() { return fastaOrNull; }
 
+    public Path dataDir() { return dataDir; }
+
+    public Path workDir() { return workDir; }
+
     /** Execucao ativa (fila de tamanho 1) -> excecao; senao cria o diretorio e devolve a execucao QUEUED. */
     public synchronized Run reserve() throws IOException {
         for (Run r : runs.values()) {

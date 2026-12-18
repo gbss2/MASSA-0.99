@@ -17,10 +17,15 @@ import java.util.Set;
 
 /** Ontologia HPO lida de hp.obo (so as estrofes [Term]; so relacoes is_a). */
 public final class HpoOntology {
-    public record Term(String id, String name, List<String> isA, List<String> altIds, boolean obsolete) {
+    public record Term(String id, String name, List<String> isA, List<String> altIds, boolean obsolete, List<String> synonyms) {
         public Term {
             isA = List.copyOf(isA);
             altIds = List.copyOf(altIds);
+            synonyms = List.copyOf(synonyms);
+        }
+
+        public Term(String id, String name, List<String> isA, List<String> altIds, boolean obsolete) {
+            this(id, name, isA, altIds, obsolete, List.of());
         }
     }
 
@@ -53,18 +58,20 @@ public final class HpoOntology {
         String name = null;
         List<String> isA = new ArrayList<>();
         List<String> alt = new ArrayList<>();
+        List<String> syn = new ArrayList<>();
         boolean obsolete = false;
         while (true) {
             line = r.readLine();
             boolean stanza = line == null || line.startsWith("[");
             if (stanza) {
-                if (inTerm && id != null) out.add(new Term(id, name, isA, alt, obsolete));
+                if (inTerm && id != null) out.add(new Term(id, name, isA, alt, obsolete, syn));
                 if (line == null) break;
                 inTerm = line.trim().equals("[Term]");
                 id = null;
                 name = null;
                 isA = new ArrayList<>();
                 alt = new ArrayList<>();
+                syn = new ArrayList<>();
                 obsolete = false;
                 continue;
             }
@@ -79,6 +86,11 @@ public final class HpoOntology {
                 case "is_a" -> isA.add(val.split("\\s+!", 2)[0].trim());
                 case "alt_id" -> alt.add(val);
                 case "is_obsolete" -> obsolete = val.equals("true");
+                case "synonym" -> {
+                    int a = val.indexOf('"');
+                    int b = val.indexOf('"', a + 1);
+                    if (a >= 0 && b > a) syn.add(val.substring(a + 1, b));
+                }
                 default -> { /* outros campos nao sao usados */ }
             }
         }
@@ -86,6 +98,9 @@ public final class HpoOntology {
     }
 
     public int size() { return terms.size(); }
+
+    /** Todos os termos, inclusive obsoletos. */
+    public Collection<Term> terms() { return terms.values(); }
 
     public Term term(String id) { return terms.get(id); }
 

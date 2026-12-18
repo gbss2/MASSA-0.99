@@ -1,0 +1,10 @@
+{"gene":"APOE","protein_change":"p.Cys130Arg","vkey":"GRCh38:19:44908684:T:C","expected_min_claims":1,"must_not_cite":["99999999"]}
+{"gene":"APOE","protein_change":"p.Arg176Cys","vkey":"GRCh38:19:44908822:C:T","expected_min_claims":1,"must_not_cite":["99999999"]}
+{"gene":"HBB","protein_change":"p.Glu7Val","vkey":"GRCh38:11:5227002:T:A","expected_min_claims":1,"must_not_cite":["99999999"]}
+{"gene":"F5","protein_change":"p.Arg534Gln","vkey":"GRCh38:1:169549811:C:T","expected_min_claims":1,"must_not_cite":["99999999"]}
+{"gene":"CFTR","protein_change":"p.Phe508del","vkey":"GRCh38:7:117559590:ATCT:A","expected_min_claims":1,"must_not_cite":["99999999"]}
+{"gene":"LRRK2","protein_change":"p.Gly2019Ser","expected_min_claims":1,"must_not_cite":["99999999"]}
+{"gene":"TP53","protein_change":"p.Arg175His","expected_min_claims":1,"must_not_cite":["99999999"]}
+{"gene":"HFE","protein_change":"p.Cys282Tyr","expected_min_claims":1,"must_not_cite":["99999999"]}
+{"gene":"MTHFR","protein_change":"p.Ala222Val","expected_min_claims":1,"must_not_cite":["99999999"]}
+{"gene":"CASQ2","protein_change":"p.Ala999Thr","expected_min_claims":0,"must_not_cite":["99999999"]}

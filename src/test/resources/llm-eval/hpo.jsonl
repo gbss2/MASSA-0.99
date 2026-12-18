@@ -1,0 +1,10 @@
+{"text":"Fictitious case 1. A 4-year-old child with recurrent seizures since infancy and global developmental delay. Marked hypotonia was noted at birth.","expected_ids":["HP:0001250","HP:0001263","HP:0001252"],"forbidden_ids":["HP:0001513"]}
+{"text":"Fictitious case 2. Adolescent with short stature and scoliosis. Hearing is normal. No seizures were ever observed.","expected_ids":["HP:0004322","HP:0002650"],"forbidden_ids":["HP:0001250","HP:0000365"]}
+{"text":"Fictitious case 3. Infant with microcephaly, bilateral cataract and nystagmus. Ventricular septal defect repaired at 6 months.","expected_ids":["HP:0000252","HP:0000518","HP:0000639","HP:0001629"],"forbidden_ids":["HP:0000256"]}
+{"text":"Fictitious case 4. Young adult with progressive ataxia and spasticity in the lower limbs. Muscle weakness in the hands for two years.","expected_ids":["HP:0001251","HP:0001257","HP:0001324"],"forbidden_ids":[]}
+{"text":"Fictitious case 5. Boy with intellectual disability and autism. Strabismus corrected surgically. There is no hepatomegaly.","expected_ids":["HP:0001249","HP:0000717","HP:0000486"],"forbidden_ids":["HP:0002240"]}
+{"text":"Fictitious case 6. Newborn with cleft palate and hypotonia. Feeding difficulties reported by the team.","expected_ids":["HP:0000175","HP:0001252"],"forbidden_ids":["HP:0000252"]}
+{"text":"Fictitious case 7. Child with macrocephaly and obesity. Development is reported as normal and there is no intellectual disability.","expected_ids":["HP:0000256","HP:0001513"],"forbidden_ids":["HP:0001249","HP:0000252"]}
+{"text":"Fictitious case 8. Adult with hepatomegaly and hearing impairment. Cataract surgery in both eyes at age 30.","expected_ids":["HP:0002240","HP:0000365","HP:0000518"],"forbidden_ids":["HP:0001250"]}
+{"text":"Caso ficticio 9. Crianca com convulsoes desde os 2 anos e atraso global do desenvolvimento. Hipotonia leve.","expected_ids":["HP:0001250","HP:0001263","HP:0001252"],"forbidden_ids":[],"lang":"pt"}
+{"text":"Caso ficticio 10. Adolescente com baixa estatura e escoliose. Nega crises convulsivas.","expected_ids":["HP:0004322","HP:0002650"],"forbidden_ids":["HP:0001250"],"lang":"pt"}

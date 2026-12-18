@@ -1,0 +1,7 @@
+# Copyright (c) 1966-2026 Johns Hopkins University. Use of this file adheres to the terms specified at https://omim.org/help/agreement.
+# Generated: 2026-11-30
+# See end of file for additional documentation on specific fields
+# Chromosome	Genomic Position Start	Genomic Position End	Cyto Location	Computed Cyto Location	MIM Number	Gene/Locus And Other Related Symbols	Gene Name	Approved Gene Symbol	Entrez Gene ID	Ensembl Gene ID	Comments	Phenotypes	Mouse Gene Symbol/ID
+chr1	1000	2000	1p36		900001	GENEA	gene sintetico A	GENEA	1	ENSG00000900001		Doenca sintetica um, 900101 (3), Autosomal dominant; {Suscetibilidade sintetica}, 900102 (2); Doenca sintetica dois, 900103 (3), Autosomal recessive, X-linked	
+chr2	1000	2000	2p11		900002	GENEB	gene sintetico B	GENEB	2	ENSG00000900002		Doenca sintetica tres (3), Mitochondrial	
+chr3	1000	2000	3p11		900003	GENEC	gene sintetico C	GENEC	3				

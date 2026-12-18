@@ -48,8 +48,17 @@ public final class HtmlReport {
         });
         String html = template()
                 .replace("/*__MANIFEST__*/", safeJson(m.toJson()))
-                .replace("/*__ROWS__*/", safeJson(MAPPER.writeValueAsString(data)));
+                .replace("/*__ROWS__*/", safeJson(MAPPER.writeValueAsString(data)))
+                .replace("<!--__NOTES__-->", notes(m));
         Files.writeString(out, html, StandardCharsets.UTF_8);
+    }
+
+    private static String notes(massa.store.RunManifest m) {
+        StringBuilder b = new StringBuilder();
+        for (String n : LicenseNotes.of(m)) {
+            b.append("<p class=\"nota\">").append(n.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")).append("</p>\n");
+        }
+        return b.toString();
     }
 
     private static void counts(MassaStore store, String runId, ObjectNode data) throws SQLException {

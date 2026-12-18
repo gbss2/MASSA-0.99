@@ -42,6 +42,7 @@ public final class TsvOutput {
                 }
                 line(w, String.join("\t", row));
             });
+            for (String n : LicenseNotes.of(m)) line(w, "# nota: " + n);
         }
     }
 

@@ -69,6 +69,11 @@ public final class DataCatalog {
             all.add(new Entry("gwas", b, List.of("https://www.ebi.ac.uk/gwas/api/search/downloads/alternative"),
                     null, "EBI terms of use (https://www.ebi.ac.uk/gwas/docs/file-downloads)"));
         }
+        for (GenomeBuild b : GenomeBuild.values()) {
+            all.add(Entry.manual("omim", b, "OMIM: uso academico individual; proibida redistribuicao",
+                    "Cadastre-se em https://omim.org/downloads, baixe genemap2.txt com seu token pessoal e copie para "
+                            + "<dir>/omim/genemap2.txt. O MASSA nao baixa nem redistribui dados do OMIM."));
+        }
         all.add(new Entry("alphamissense", GenomeBuild.GRCH38,
                 List.of("https://zenodo.org/records/10813168/files/AlphaMissense_hg38.tsv.gz"), null, "CC BY 4.0"));
         return new DataCatalog(all);

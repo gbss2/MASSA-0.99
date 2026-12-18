@@ -55,8 +55,18 @@ public final class SourceRegistry {
                         .resolve(CaddSource.FILE), c.build()))
                 .register("hgnc", AccessMode.FILE, c -> massa.gene.HgncSource.open(c.data().resolve("hgnc", c.build())))
                 .register("gwas", AccessMode.FILE, c -> new GwasCatalogSource(c.data().resolve("gwas", c.build())))
+                .register("omim", AccessMode.FILE, c -> new massa.gene.OmimSource(omimFile(c)))
                 .register("vep", AccessMode.API, c -> new VepRestSource(c.http(), c.build()))
                 .register("myvariant", AccessMode.API, c -> new MyVariantSource(c.http(), c.build()));
+    }
+
+    /** genemap2.txt fica em <dir>/omim/ (nao depende do build). */
+    private static Path omimFile(Context c) {
+        Path p = c.dataDir().resolve("omim").resolve("genemap2.txt");
+        if (!java.nio.file.Files.isRegularFile(p)) {
+            throw new IllegalStateException("OMIM nao instalado: falta " + p + ". Veja: massa data download omim");
+        }
+        return p;
     }
 
     public Set<String> names() { return entries.keySet(); }

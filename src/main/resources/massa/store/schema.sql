@@ -64,3 +64,7 @@ CREATE TABLE IF NOT EXISTS classification (
   run_id VARCHAR NOT NULL, vkey VARCHAR NOT NULL, points INTEGER,
   label VARCHAR, disclaimer VARCHAR NOT NULL, PRIMARY KEY (run_id, vkey)
 );
+CREATE TABLE IF NOT EXISTS ranking (
+  run_id VARCHAR NOT NULL, vkey VARCHAR NOT NULL, rank INTEGER, score DOUBLE,
+  components_json VARCHAR, missing_json VARCHAR, PRIMARY KEY (run_id, vkey)
+);

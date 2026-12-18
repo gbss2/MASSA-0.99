@@ -7,3 +7,6 @@ filters:
   clinvar_rescue: { enabled: true, min_stars: 2 }
 acmg:
   frequency: { ba1: 0.05, bs1: 0.01, pm2: 0.0001 }
+ranking:
+  # pesos do score composto (R-15); componente ausente sai da soma e os demais sao renormalizados
+  weights: { rarity: 0.20, impact: 0.25, predictor: 0.20, acmg: 0.25, phenotype: 0.10 }

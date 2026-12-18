@@ -16,7 +16,7 @@ public final class FrequencyRules implements EvidenceRule {
     }
 
     /** Frequencia escolhida e de onde veio; af null = variante ausente no gnomAD local. */
-    record Freq(Double af, String sourceId) {}
+    public record Freq(Double af, String sourceId) {}
 
     private final Thresholds t;
     private final Map<String, String> versions;
@@ -29,18 +29,26 @@ public final class FrequencyRules implements EvidenceRule {
 
     private String id(String source) { return source + ":" + versions.getOrDefault(source, "?"); }
 
-    /** grpmax, depois af do gnomAD local; se o gnomAD nao foi consultado, o do MyVariant. null = nada respondeu. */
-    Freq frequency(VariantView v) {
+    /**
+     * grpmax, depois af do gnomAD local; se o gnomAD nao foi consultado, o do MyVariant. null = nada
+     * respondeu. sourceId aqui e so o nome da fonte.
+     */
+    public static Freq frequencyOf(VariantView v) {
         AnnotationValue grp = v.get("gnomad.af_grpmax");
         AnnotationValue af = v.get("gnomad.af");
         Double x = v.number("gnomad.af_grpmax");
         if (x == null) x = v.number("gnomad.af");
-        if (x != null) return new Freq(x, id("gnomad"));
+        if (x != null) return new Freq(x, "gnomad");
         boolean gnomadAnswered = grp.status() == AnnotationValue.Status.ABSENT || af.status() == AnnotationValue.Status.ABSENT;
-        if (gnomadAnswered) return new Freq(null, id("gnomad"));
+        if (gnomadAnswered) return new Freq(null, "gnomad");
         Double mv = v.number("myvariant.gnomad_genome_af");
-        if (mv != null) return new Freq(mv, id("myvariant"));
+        if (mv != null) return new Freq(mv, "myvariant");
         return null;
+    }
+
+    Freq frequency(VariantView v) {
+        Freq f = frequencyOf(v);
+        return f == null ? null : new Freq(f.af(), id(f.sourceId()));
     }
 
     @Override

@@ -77,7 +77,7 @@ public final class InSilicoRules implements EvidenceRule {
     }
 
     /** true = consequencia conhecida e nao missense; false = missense ou desconhecida. */
-    static boolean knownNonMissense(VariantView v) {
+    public static boolean knownNonMissense(VariantView v) {
         AnnotationValue c = v.get("vep.consequence");
         if (c.status() != AnnotationValue.Status.PRESENT) c = v.get("vep.most_severe");
         if (c.status() != AnnotationValue.Status.PRESENT) return false;

@@ -88,6 +88,8 @@ public final class RunService implements AutoCloseable {
         public Path db() { return dir.resolve("massa.duckdb"); }
         public Optional<String> dbRunId() { return Optional.ofNullable(dbRunId); }
         public boolean allowOnline() { return allowOnline; }
+        public String displayName() { return displayName; }
+        public String assembly() { return assembly; }
     }
 
     private final Path workDir;

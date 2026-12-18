@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rascunho de justificativa ACMG (MASSA)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "criteria"],
+  "properties": {
+    "summary": {"type": "string", "maxLength": 1200},
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "justification", "source_ids"],
+        "properties": {
+          "code": {"type": "string"},
+          "justification": {"type": "string", "maxLength": 400},
+          "source_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

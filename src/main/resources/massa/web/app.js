@@ -337,6 +337,7 @@ async function detalhe(vkey) {
     }
     p.appendChild(t);
   }
+  rascunhoAcmg(p, d);
   const lit = (d.literature || []).filter(c => c.verified);
   if (lit.length) {
     secao(p, 'Literatura (rascunho — requer revisão)');
@@ -518,3 +519,41 @@ function usarTermos() {
 
 document.getElementById('btn-curar').addEventListener('click', () => curarHpo().catch(erroGeral));
 document.getElementById('btn-usar-termos').addEventListener('click', usarTermos);
+
+// ---------- Rascunho de justificativa ACMG (revisao humana obrigatoria) ----------
+function rascunhoAcmg(p, d) {
+  if (!d.classification) return;
+  const caminho = '/api/runs/' + encodeURIComponent(estado.execucao) + '/variants/' + encodeURIComponent(d.vkey) + '/draft';
+  secao(p, 'Justificativa ACMG (rascunho — requer revisão)');
+  if (!d.draft) {
+    const b = el('button', { type: 'button' }, 'Gerar rascunho com o modelo configurado');
+    b.addEventListener('click', () => api(caminho, { method: 'POST' }).then(r => {
+      if (!r.accepted) throw new Error('Resposta do modelo rejeitada: ' + r.reject_reason);
+      return detalhe(d.vkey);
+    }).catch(erroGeral));
+    p.appendChild(b);
+    return;
+  }
+  const c = d.draft.content || {};
+  p.appendChild(el('p', null, 'Estado: ' + d.draft.status + (d.draft.reviewer ? ' por ' + d.draft.reviewer : '')));
+  if (c.summary) p.appendChild(el('p', null, c.summary));
+  const ul = el('ul');
+  for (const x of (c.criteria || [])) ul.appendChild(el('li', null, x.code + ': ' + x.justification + ' [' + (x.source_ids || []).join(', ') + ']'));
+  p.appendChild(ul);
+  if (d.draft.edited_text) p.appendChild(el('p', null, 'Texto revisado: ' + d.draft.edited_text));
+  if (d.draft.status !== 'RASCUNHO') return;
+  const revisor = el('input', { type: 'text', placeholder: 'Nome do revisor', maxlength: '100' });
+  const texto = el('textarea', { rows: '3', placeholder: 'Texto editado (opcional)', maxlength: '10000' });
+  p.appendChild(revisor);
+  p.appendChild(texto);
+  for (const [acao, rotulo] of [['approve', 'Aprovar'], ['reject', 'Rejeitar']]) {
+    const b = el('button', { type: 'button' }, rotulo);
+    b.addEventListener('click', () => {
+      if (!revisor.value.trim()) { erroGeral(new Error('Informe o nome do revisor.')); return; }
+      api(caminho + '/review', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reviewer: revisor.value.trim(), action: acao, edited_text: texto.value || null }) })
+        .then(() => detalhe(d.vkey)).catch(erroGeral);
+    });
+    p.appendChild(b);
+  }
+}

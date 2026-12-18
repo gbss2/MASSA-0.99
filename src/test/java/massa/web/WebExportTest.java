@@ -90,6 +90,27 @@ class WebExportTest {
                 .statusCode()).isEqualTo(404);
     }
 
+    @Test void revisaoDeRascunhoValidaAcaoERevisor() throws Exception {
+        up(false);
+        String id = runMiniVcf();
+        String base = "/api/runs/" + id + "/variants/GRCh38:1:3:G:A/draft";
+        java.util.function.Function<String, Integer> post = json -> {
+            try {
+                return http.send(req(base + "/review").header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(json)).build(), HttpResponse.BodyHandlers.ofString()).statusCode();
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        };
+        assertThat(post.apply("{\"reviewer\":\"Ana\",\"action\":\"apagar\"}")).isEqualTo(400);
+        assertThat(post.apply("{\"reviewer\":\"\",\"action\":\"approve\"}")).isEqualTo(400);
+        assertThat(post.apply("{\"reviewer\":\"Ana\",\"action\":\"approve\"}")).isEqualTo(404);
+        // gerar rascunho com a configuracao padrao: agentes desligados
+        var g = http.send(req(base).POST(HttpRequest.BodyPublishers.noBody()).build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(g.statusCode()).isEqualTo(409);
+        assertThat(g.body()).contains("Agentes de IA desligados");
+    }
+
     @Test void referenciaAtendeRangeCom206() throws Exception {
         // FASTA sintetica de 1 contig com 600 bases em linhas de 60 (mini.fa tem so 18 bytes)
         String seq = "ACGT".repeat(150);

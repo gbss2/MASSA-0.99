@@ -24,11 +24,36 @@ public final class JsonlOutput {
             head.set("manifest", MAPPER.readTree(m.toJson()));
             w.write(MAPPER.writeValueAsString(head));
             w.write('\n');
+            Map<String, ObjectNode> drafts = reviewedDrafts(store, runId);
             StoredVariants.forEach(store, runId, -1, v -> {
-                w.write(MAPPER.writeValueAsString(toJson(v)));
+                ObjectNode o = toJson(v);
+                ObjectNode d = drafts.get(v.vkey());
+                if (d != null) o.set("acmg_draft", d);
+                w.write(MAPPER.writeValueAsString(o));
                 w.write('\n');
             });
         }
+    }
+
+    /** Rascunhos de justificativa ACMG ja revisados; os que nao passaram por revisao nunca sao exportados. */
+    static Map<String, ObjectNode> reviewedDrafts(MassaStore store, String runId) throws Exception {
+        Map<String, ObjectNode> out = new java.util.HashMap<>();
+        try (var ps = store.connection().prepareStatement(
+                "SELECT vkey, json, reviewer, reviewed_at, edited_text FROM llm_draft WHERE run_id = ? AND status = 'REVISADO'")) {
+            ps.setString(1, runId);
+            try (var rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ObjectNode d = MAPPER.createObjectNode();
+                    d.put("status", "REVISADO");
+                    d.put("reviewer", rs.getString(3));
+                    d.put("reviewed_at", String.valueOf(rs.getTimestamp(4).toInstant()));
+                    d.set("content", MAPPER.readTree(rs.getString(2)));
+                    if (rs.getString(5) != null) d.put("edited_text", rs.getString(5));
+                    out.put(rs.getString(1), d);
+                }
+            }
+        }
+        return out;
     }
 
     /** Objeto de uma variante; campos sem valor sao omitidos (nunca null). */

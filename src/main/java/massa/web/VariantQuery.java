@@ -352,6 +352,20 @@ public final class VariantQuery {
                 }
             }
         }
+        try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT json, status, reviewer, edited_text FROM llm_draft WHERE run_id = ? AND vkey = ?")) {
+            ps.setString(1, runId);
+            ps.setString(2, vkey);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    ObjectNode d = out.putObject("draft");
+                    d.set("content", parse(rs.getString(1)));
+                    d.put("status", rs.getString(2));
+                    if (rs.getString(3) != null) d.put("reviewer", rs.getString(3));
+                    if (rs.getString(4) != null) d.put("edited_text", rs.getString(4));
+                }
+            }
+        }
         out.set("links", links(out, alleleId, build));
         return Optional.of(out);
     }

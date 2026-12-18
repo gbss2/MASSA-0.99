@@ -139,6 +139,20 @@ public final class WebServer implements AutoCloseable {
         });
         a.get("/api/runs/{id}/variants/{vkey}", ctx -> withDb(run(ctx), (st, rid) -> ctx.json(
                 new VariantQuery(st.connection(), rid).detail(ctx.pathParam("vkey")).orElseThrow(() -> new NotFoundResponse("variante nao encontrada")))));
+        a.post("/api/runs/{id}/variants/{vkey}/draft", this::draftAcmg);
+        a.post("/api/runs/{id}/variants/{vkey}/draft/review", ctx -> {
+            var body = new ObjectMapper().readTree(ctx.body());
+            String action = body.path("action").asText("");
+            if (!action.equals("approve") && !action.equals("reject")) throw new BadRequestResponse("action deve ser approve ou reject");
+            String reviewer = body.path("reviewer").asText("");
+            String edited = body.hasNonNull("edited_text") ? body.get("edited_text").asText() : null;
+            withDb(run(ctx), (st, rid) -> {
+                if (!massa.llm.LlmTables.review(st, rid, ctx.pathParam("vkey"), reviewer, action.equals("approve"), edited)) {
+                    throw new NotFoundResponse("rascunho nao encontrado");
+                }
+                ctx.json(Map.of("status", action.equals("approve") ? massa.llm.LlmTables.REVIEWED : massa.llm.LlmTables.REJECTED));
+            });
+        });
         a.get("/api/runs/{id}/enrichment", ctx -> withDb(run(ctx), (st, rid) -> ctx.json(Exports.enrichment(st, rid))));
         a.get("/api/runs/{id}/export", ctx -> {
             String fmt = ctx.queryParam("format");
@@ -368,6 +382,54 @@ public final class WebServer implements AutoCloseable {
             }
         }
         ctx.json(out);
+    }
+
+    /** Gera o rascunho de justificativa ACMG de uma variante; modelo externo so com consultas online permitidas. */
+    private void draftAcmg(Context ctx) throws Exception {
+        RunService.Run r = run(ctx);
+        String vkey = ctx.pathParam("vkey");
+        massa.llm.LlmClient client;
+        try {
+            client = llmFactory.get();
+        } catch (massa.llm.LlmConfig.DisabledException e) {
+            throw new ConflictResponse(e.getMessage());
+        }
+        if (!client.isLocal() && !r.allowOnline()) {
+            throw new ForbiddenResponse("modelo externo exige que a execucao permita consultas online");
+        }
+        withDb(r, (st, rid) -> {
+            var input = massa.llm.LlmTables.draftInput(st, rid, vkey).orElseThrow(() -> new NotFoundResponse("variante sem classificacao"));
+            massa.llm.PayloadGuard guard;
+            if (client.isLocal()) {
+                guard = new massa.llm.PayloadGuard(g -> false, h -> false, List.of(), List.of());
+            } else {
+                Path hgncFile = runs.dataDir().resolve("hgnc").resolve(r.assembly()).resolve("hgnc_complete_set.json");
+                if (!Files.isRegularFile(hgncFile)) throw new ConflictResponse("HGNC nao instalado; necessario para modelo externo");
+                guard = massa.llm.PayloadGuard.forRun(st, rid, massa.gene.HgncTable.load(hgncFile), null, pedIds(r),
+                        List.of(r.displayName(), r.dir().toString(), r.inputDir().toString()));
+            }
+            var agent = new massa.llm.agent.AcmgDraftAgent(new massa.llm.GuardedLlmClient(client, guard), new massa.llm.LlmAudit(st), 1024);
+            var res = agent.draft(input);
+            if (res.accepted()) massa.llm.LlmTables.saveDraft(st, rid, vkey, res.json());
+            var out = new ObjectMapper().createObjectNode();
+            out.put("accepted", res.accepted());
+            if (res.rejectReason() != null) out.put("reject_reason", res.rejectReason());
+            if (res.accepted()) out.put("status", massa.llm.LlmTables.DRAFT);
+            ctx.json(out);
+        });
+    }
+
+    /** IDs de familia, individuo, pai e mae do PED da execucao, para o guarda de payload. */
+    private static List<String> pedIds(RunService.Run r) throws IOException {
+        Path ped = r.inputDir().resolve("family.ped");
+        List<String> ids = new ArrayList<>();
+        if (!Files.isRegularFile(ped)) return ids;
+        for (String line : Files.readAllLines(ped, StandardCharsets.UTF_8)) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            String[] c = line.trim().split("\\s+");
+            for (int i = 0; i < Math.min(4, c.length); i++) if (!c[i].equals("0")) ids.add(c[i]);
+        }
+        return ids;
     }
 
     private RunService.Run run(Context ctx) {

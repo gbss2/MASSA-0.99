@@ -87,3 +87,7 @@ CREATE TABLE IF NOT EXISTS llm_literature (
   run_id VARCHAR NOT NULL, vkey VARCHAR NOT NULL, claim VARCHAR NOT NULL, pmids VARCHAR NOT NULL,
   verified BOOLEAN NOT NULL, status VARCHAR NOT NULL
 );
+CREATE TABLE IF NOT EXISTS llm_draft (
+  run_id VARCHAR NOT NULL, vkey VARCHAR NOT NULL, json VARCHAR NOT NULL, status VARCHAR NOT NULL,
+  reviewer VARCHAR, reviewed_at TIMESTAMP, edited_text VARCHAR, PRIMARY KEY (run_id, vkey)
+);

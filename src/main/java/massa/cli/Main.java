@@ -7,7 +7,7 @@ import picocli.CommandLine.Command;
 
 /** Ponto de entrada do MASSA. */
 @Command(name = "massa", mixinStandardHelpOptions = true, versionProvider = Main.Version.class,
-        description = "MASSA: anotacao de variantes", subcommands = {DataCommand.class, AnnotateCommand.class, BenchCommand.class, ServeAgentsCommand.class})
+        description = "MASSA: anotacao de variantes", subcommands = {DataCommand.class, AnnotateCommand.class, BenchCommand.class, ValidateCommand.class, ServeAgentsCommand.class})
 public final class Main implements Runnable {
 
     public static void main(String[] args) {

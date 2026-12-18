@@ -156,6 +156,36 @@ public final class MassaStore implements AutoCloseable {
                 "_stage_annotation");
     }
 
+    /**
+     * Apaga as linhas da execucao em `table` e grava `rows` (valores na ordem das colunas da tabela;
+     * String, Integer, Long, Double, Boolean ou null). Usado pelas tabelas de priorizacao.
+     */
+    public synchronized void replaceRunRows(String table, String runId, List<Object[]> rows) throws SQLException {
+        if (!table.matches("[a-z_]+")) throw new IllegalArgumentException("tabela invalida: " + table);
+        inTransaction(() -> {
+            try (PreparedStatement ps = conn.prepareStatement("DELETE FROM " + table + " WHERE run_id = ?")) {
+                ps.setString(1, runId);
+                ps.executeUpdate();
+            }
+        });
+        if (rows.isEmpty()) return;
+        try (DuckDBAppender ap = ((DuckDBConnection) conn).createAppender(DuckDBConnection.DEFAULT_SCHEMA, table)) {
+            for (Object[] r : rows) {
+                ap.beginRow();
+                for (Object o : r) {
+                    if (o == null) ap.append((String) null);
+                    else if (o instanceof String x) ap.append(x);
+                    else if (o instanceof Boolean x) ap.append(x.booleanValue());
+                    else if (o instanceof Integer x) ap.append(x.intValue());
+                    else if (o instanceof Long x) ap.append(x.longValue());
+                    else if (o instanceof Double x) ap.append(x.doubleValue());
+                    else throw new IllegalArgumentException("tipo nao suportado: " + o.getClass());
+                }
+                ap.endRow();
+            }
+        }
+    }
+
     private void moveFromStage(String insertSql, String stage) throws SQLException {
         inTransaction(() -> {
             try (Statement st = conn.createStatement()) {

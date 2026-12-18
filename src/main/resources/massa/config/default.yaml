@@ -1,0 +1,7 @@
+# Configuracao padrao do MASSA. Um arquivo do usuario (--config) sobrepoe estas chaves.
+filters:
+  quality:     { enabled: true, pass_values: ["PASS", "."], min_qual: 0 }
+  frequency:   { enabled: true, max_af: 0.01 }
+  consequence: { enabled: true, impacts: ["HIGH", "MODERATE"],
+                 always_keep: ["splice_region_variant", "start_lost", "stop_lost"] }
+  clinvar_rescue: { enabled: true, min_stars: 2 }

@@ -48,3 +48,10 @@ CREATE TABLE IF NOT EXISTS annotation_cache (
   fetched_at     TIMESTAMP NOT NULL,
   PRIMARY KEY (source_name, source_version, vkey)
 );
+CREATE TABLE IF NOT EXISTS filter_result (
+  run_id        VARCHAR NOT NULL,
+  vkey          VARCHAR NOT NULL,
+  passed        BOOLEAN NOT NULL,
+  failed_filter VARCHAR,
+  PRIMARY KEY (run_id, vkey)
+);

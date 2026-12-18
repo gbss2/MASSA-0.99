@@ -78,6 +78,11 @@ public final class SourceRegistry {
 
     public Set<String> names() { return entries.keySet(); }
 
+    /** Fonte de arquivo que nao abriu (base nao instalada, sem indice ou arquivo ausente). Codigo de saida 3. */
+    public static final class NotInstalledException extends IllegalStateException {
+        public NotInstalledException(String msg, Throwable cause) { super(msg, cause); }
+    }
+
     public List<AnnotationSource> create(List<String> names, Context ctx) {
         for (String raw : names) {
             Entry e = entries.get(raw.trim());
@@ -94,8 +99,11 @@ public final class SourceRegistry {
                 AnnotationSource s;
                 try {
                     s = e.factory().create(ctx);
-                } catch (RuntimeException ex) {
-                    throw ex;
+                } catch (RuntimeException | java.io.IOException ex) {
+                    if (e.mode() == AccessMode.FILE) {
+                        throw new NotInstalledException("fonte '" + raw.trim() + "' nao instalada ou incompleta: " + ex.getMessage(), ex);
+                    }
+                    throw ex instanceof RuntimeException r ? r : new IllegalStateException(ex.getMessage(), ex);
                 } catch (Exception ex) {
                     throw new IllegalStateException("fonte '" + raw.trim() + "' nao abriu: " + ex.getMessage(), ex);
                 }

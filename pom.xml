@@ -57,6 +57,13 @@
         <!-- testes @Tag("slow") rodam em passo proprio no CI, com -Xmx256m -->
         <configuration><excludedGroups>${massa.test.excludedGroups}</excludedGroups></configuration>
       </plugin>
+      <!-- cobertura: relatorio em target/site/jacoco (sem regra que falhe o build) -->
+      <plugin><groupId>org.jacoco</groupId><artifactId>jacoco-maven-plugin</artifactId><version>0.8.12</version>
+        <executions>
+          <execution><id>prepare-agent</id><goals><goal>prepare-agent</goal></goals></execution>
+          <execution><id>report</id><phase>verify</phase><goals><goal>report</goal></goals></execution>
+        </executions>
+      </plugin>
       <plugin>
         <artifactId>maven-shade-plugin</artifactId><version>3.6.0</version>
         <executions><execution><phase>package</phase><goals><goal>shade</goal></goals>

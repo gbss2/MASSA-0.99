@@ -7,11 +7,41 @@ import picocli.CommandLine.Command;
 
 /** Ponto de entrada do MASSA. */
 @Command(name = "massa", mixinStandardHelpOptions = true, versionProvider = Main.Version.class,
-        description = "MASSA: anotacao de variantes", subcommands = {DataCommand.class, AnnotateCommand.class, BenchCommand.class, ValidateCommand.class, EnrichCommand.class, ServeAgentsCommand.class})
+        description = "MASSA: anotacao de variantes", subcommands = {DataCommand.class, AnnotateCommand.class, ExportCommand.class, RunsCommand.class, BenchCommand.class,
+                ValidateCommand.class, EnrichCommand.class, ServeAgentsCommand.class})
 public final class Main implements Runnable {
 
+    public static final String BANNER_SUFFIX = " - somente para pesquisa; nao validado para uso diagnostico.";
+
+    /** Codigos de saida estaveis. */
+    public static final int OK = 0, UNEXPECTED = 1, USAGE = 2, NOT_INSTALLED = 3, SOURCE_ERRORS = 4;
+
     public static void main(String[] args) {
-        System.exit(new CommandLine(new Main()).execute(args));
+        System.exit(commandLine().execute(args));
+    }
+
+    /** Linha de comando com o aviso de pesquisa e o mapeamento de excecoes para codigos de saida. */
+    public static CommandLine commandLine() {
+        CommandLine cl = new CommandLine(new Main());
+        CommandLine.IExecutionStrategy last = new CommandLine.RunLast();
+        cl.setExecutionStrategy(parse -> {
+            System.err.println("MASSA " + version() + BANNER_SUFFIX);
+            return last.execute(parse);
+        });
+        cl.setParameterExceptionHandler((ex, a) -> {
+            System.err.println("MASSA " + version() + BANNER_SUFFIX);
+            System.err.println(ex.getMessage());
+            return USAGE;
+        });
+        cl.setExecutionExceptionHandler((ex, c, parse) -> {
+            System.err.println("erro: " + ex.getMessage());
+            if (ex instanceof massa.source.SourceRegistry.NotInstalledException
+                    || ex instanceof massa.data.DataManager.ManualDownloadException) return NOT_INSTALLED;
+            if (ex instanceof IllegalArgumentException || ex instanceof java.nio.file.NoSuchFileException) return USAGE;
+            org.slf4j.LoggerFactory.getLogger(Main.class).error("erro inesperado", ex);
+            return UNEXPECTED;
+        });
+        return cl;
     }
 
     @Override

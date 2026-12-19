@@ -80,6 +80,7 @@ Reescrita a partir da versão 0.99, seguindo o roteiro da auditoria
 - ADR-15: código licenciado sob a Apache License 2.0.
 - M2-T08: agentes JADE recriados como adaptadores finos do núcleo, com conteúdo ACL em JSON.
 - M8-T04: versão 1.0.0 e workflow de release.
+- CI: JADE passa a vir do Maven Central (`net.sf.ingenias:jade:4.3`), porque o repositório Maven do JADE (jade.tilab.com) não responde no GitHub Actions; o CI baixa o Maven do wrapper com novas tentativas e o job tem limite de 30 minutos.
 
 ### Removido
 
